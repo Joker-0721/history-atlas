@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>历史地球仪 · History Atlas（v1.0 · 世界与中国通史）</title>
+<style>
+:root{--bg:#04060b;--panel:rgba(12,16,26,.94);--line:rgba(120,150,190,.22);--txt:#e8eef7;--txt2:#9fb0c7;--gold:#e8c268}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#globeWrap,#mapWrap{position:fixed;inset:0;transition:opacity .9s cubic-bezier(.22,.61,.36,1),transform .9s cubic-bezier(.22,.61,.36,1)}
+#globeWrap.hidden3d{opacity:0;pointer-events:none;transform:scale(1.6)}
+#mapWrap{opacity:0;pointer-events:none;transform:scale(.62);background:#04060b}
+#mapWrap.show{opacity:1;pointer-events:auto;transform:none}
+#globeCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#flatCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#topbar{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;padding:0 18px;gap:12px;z-index:30;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.brand{font-weight:700;letter-spacing:.12em;font-size:15px}
+.brand b{color:var(--gold)}
+.seg{display:flex;background:rgba(16,22,34,.75);border:1px solid var(--line);border-radius:999px;overflow:hidden;backdrop-filter:blur(10px)}
+.seg button{border:0;background:transparent;color:var(--txt2);padding:8px 16px;font-size:13px;cursor:pointer;transition:.25s}
+.seg button.on{background:rgba(90,130,190,.28);color:#fff}
+#bHome{display:none;border:1px solid var(--line);background:rgba(16,22,34,.75);color:var(--txt2);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+#bHome:hover{color:#fff}
+#eraChip{margin-left:auto;background:rgba(16,22,34,.75);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;backdrop-filter:blur(10px)}
+#eraChip b{color:var(--gold)}
+#yearBig{position:fixed;left:22px;top:70px;z-index:30;font-size:30px;font-weight:700;letter-spacing:.05em;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+#yearBig small{display:block;font-size:13px;color:var(--txt2);font-weight:400;letter-spacing:.08em}
+#legend{position:fixed;left:22px;bottom:118px;z-index:30;background:rgba(12,16,26,.82);border:1px solid var(--line);border-radius:14px;padding:10px 12px;backdrop-filter:blur(10px);max-width:240px}
+#legend .t{font-size:12px;color:var(--txt2);margin-bottom:6px}
+#legend .row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0}
+#legend .chip{width:10px;height:10px;border-radius:3px;flex:none}
+#tlWrap{position:fixed;left:0;right:0;bottom:0;height:86px;z-index:40;background:linear-gradient(180deg,rgba(4,6,11,0) 0%,rgba(4,6,11,.92) 40%);padding-top:8px}
+#tl{position:relative;height:46px;margin:0 24px 10px;cursor:pointer;touch-action:none}
+#tl .segabs{position:absolute;top:14px;height:18px;opacity:.85}
+#tl .lbl{position:absolute;top:34px;transform:translateX(-50%);font-size:11px;color:var(--txt2);white-space:nowrap}
+#tl .dot{position:absolute;top:26px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.9)}
+#tl .ph{position:absolute;top:4px;bottom:4px;width:2px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8);transform:translateX(-1px);pointer-events:none}
+#tl .ph b{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:rgba(232,194,104,.14);border:1px solid rgba(232,194,104,.5);color:var(--gold);font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+#tlCtl{position:absolute;right:26px;top:-2px;display:flex;gap:8px;align-items:center}
+#tlCtl button{border:1px solid var(--line);background:rgba(16,22,34,.8);color:var(--txt);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px}
+#tlCtl .spd{display:flex;overflow:hidden;border-radius:999px;border:1px solid var(--line)}
+#tlCtl .spd button{border:0;border-radius:0;padding:6px 10px}
+#tlCtl .spd button.on{background:rgba(90,130,190,.3);color:#fff}
+#panel{position:fixed;top:74px;right:-360px;width:340px;max-height:calc(100vh - 200px);overflow:auto;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;transition:right .55s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(14px)}
+#panel.show{right:16px}
+#panel .head{display:flex;align-items:baseline;gap:8px}
+#panel .year{color:var(--gold);font-size:20px;font-weight:700}
+#panel .tag{font-size:11px;border:1px solid rgba(232,194,104,.45);color:var(--gold);padding:2px 8px;border-radius:999px}
+#panel .title{font-size:16.5px;font-weight:700;line-height:1.35}
+#mascot{width:100%;border-radius:12px;background:#070a12;object-fit:contain;max-height:250px;border:1px solid var(--line)}
+#animCv{width:100%;height:150px;border-radius:10px;border:1px solid var(--line);background:#070a12;display:none}
+#bubble{background:#0d1524;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.65;color:#d7e2f0}
+#panel .btns{display:flex;gap:8px}
+#panel button{border:1px solid var(--line);background:rgba(90,130,190,.18);color:var(--txt);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px}
+#panel button:hover{background:rgba(90,130,190,.34)}
+#cover{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(1200px 700px at 50% 42%,rgba(24,38,66,.55),rgba(4,6,11,.92) 62%,#04060b);transition:opacity .8s;text-align:center}
+#cover.hide{opacity:0;pointer-events:none}
+#cover h1{font-size:52px;letter-spacing:.18em;font-weight:800;background:linear-gradient(180deg,#fff,#9db6d8 60%,#5a7cab);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cover .sub{color:var(--txt2);letter-spacing:.3em;font-size:13px}
+#cover .meta{color:var(--txt2);font-size:12px;letter-spacing:.06em;margin-top:6px}
+#cover button{margin-top:26px;border:0;border-radius:999px;padding:13px 44px;font-size:15px;letter-spacing:.2em;cursor:pointer;color:#081018;background:linear-gradient(135deg,#ffd98a,#e8b84f);font-weight:700;box-shadow:0 8px 30px rgba(232,194,104,.35);transition:.3s}
+#cover button:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(232,194,104,.5)}
+#notice{position:fixed;right:12px;bottom:96px;z-index:30;font-size:11px;color:#5d6f88;max-width:250px;text-align:right;line-height:1.6}
+#hint{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:30;color:var(--txt2);font-size:12.5px;letter-spacing:.1em;opacity:0;transition:opacity 1s;white-space:nowrap}
+#hint.show{opacity:1}
+@media (max-width:640px){
+ #topbar{height:54px;padding:0 10px;gap:8px}
+ .brand{font-size:12.5px;letter-spacing:.08em}
+ .brand b{display:none}
+ .seg button{padding:6px 10px;font-size:12px}
+ #bHome{padding:6px 10px;font-size:12px}
+ #eraChip{padding:6px 10px;font-size:12px}
+ #yearBig{left:14px;top:60px;font-size:22px}
+ #panel{top:62px;right:-100vw;width:calc(100vw - 24px);max-height:calc(100vh - 190px);padding:12px}
+ #panel.show{right:12px}
+ #panel .title{font-size:15px}
+ #legend{left:12px;bottom:96px;padding:8px 10px;max-width:190px;font-size:12px}
+ #tlWrap{bottom:6px}
+ #hint{bottom:96px;font-size:11px}
+ #cover h1{font-size:38px}
+ #cover .meta{font-size:11px;max-width:86vw}
+}
+/* Round 1 Visual Upgrade: Obsidian & Astrolabe Brass Theme */
+:root {
+  --bg: #05070c;
+  --panel: rgba(11, 15, 24, 0.86);
+  --panel-elev: rgba(18, 24, 38, 0.92);
+  --line: rgba(212, 175, 106, 0.22);
+  --line-bright: rgba(232, 194, 104, 0.52);
+  --txt: #eef2f8;
+  --txt2: #9aa8be;
+  --gold: #e8c268;
+  --gold-soft: rgba(232, 194, 104, 0.14);
+  --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --display: "Cinzel", "Noto Serif SC", Georgia, serif;
+}
+
+.seg, #bHome, #eraChip, #legend, #panel, #bCompare {
+  background: linear-gradient(180deg, rgba(22, 29, 44, 0.84), rgba(10, 14, 23, 0.92));
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 214, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.brand { font-family: var(--serif); font-size: 16px; letter-spacing: 0.16em; }
+.brand b { font-family: var(--display); font-size: 11px; letter-spacing: 0.24em; opacity: 0.85; margin-left: 6px; }
+
+#yearBig {
+  font-family: var(--display);
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.08;
+  background: linear-gradient(180deg, #fffdf7 20%, #e8c268 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+}
+#yearBig small { font-family: var(--serif); color: var(--txt2); letter-spacing: 0.16em; margin-top: 4px; }
+
+.seg button, #bHome, #bCompare, #panel button, #tlCtl button {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
+}
+.seg button.on {
+  background: linear-gradient(135deg, rgba(232, 194, 104, 0.28), rgba(180, 134, 62, 0.16));
+  color: #fff8e7;
+  box-shadow: inset 0 0 0 1px rgba(232, 194, 104, 0.35);
+}
+#bCompare { color: var(--gold); border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: 0.25s; }
+#bCompare:hover { border-color: var(--line-bright); transform: translateY(-1px); }
+
+#panel { width: 360px; border-radius: 20px; padding: 16px; border-top: 2px solid var(--line-bright); }
+#panel .title { font-family: var(--serif); font-size: 18px; color: #fff9eb; }
+#mascot { max-height: 140px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(232, 194, 104, 0.12), #070a12 75%); }
+#bubble { background: rgba(8, 12, 20, 0.72); border-left: 3px solid var(--gold); border-radius: 8px 12px 12px 8px; font-size: 13.5px; line-height: 1.75; }
+
+#cover::before {
+  content: ""; position: absolute; width: min(68vw, 560px); height: min(68vw, 560px); border-radius: 50%;
+  border: 1px dashed rgba(232, 194, 104, 0.18);
+  box-shadow: 0 0 80px rgba(232, 194, 104, 0.06), inset 0 0 60px rgba(90, 130, 190, 0.08);
+  animation: orbitSpin 80s linear infinite; pointer-events: none;
+}
+@keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+#cover h1 {
+  font-family: var(--serif); font-size: 58px;
+  background: linear-gradient(180deg, #fffdf5 15%, #e8c268 75%, #a8823c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+#tlSpark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.65; }
+
+#chartModal {
+  position: fixed; inset: 72px 24px 98px 24px; z-index: 80;
+  background: rgba(8, 12, 20, 0.94); border: 1px solid var(--line-bright); border-radius: 20px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+  backdrop-filter: blur(20px); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+  opacity: 0; pointer-events: none; transform: translateY(16px) scale(0.98);
+  transition: 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+#chartModal.open { opacity: 1; pointer-events: auto; transform: none; }
+#chartHead { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+#chartHead h2 { font-family: var(--serif); font-size: 17px; color: var(--gold); letter-spacing: 0.08em; }
+#chartBody { flex: 1; overflow: auto; position: relative; }
+#swimlaneSvg { width: 100%; min-width: 860px; display: block; }
+
+#bCloseChart{border:1px solid var(--line);background:rgba(232,194,104,.14);color:var(--gold);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px}
+/* Round 2 Visual Upgrade: Clean Cover, Topbar Safe Fade, Compact Swimlane & Tooltip */
+
+/* 1. 封面純淨模式：封面未關閉時隱藏周邊 HUD，只保留 3D 地球 + 星盤光環 + 標題 */
+body:has(#cover:not(.hide)) #topbar,
+body:has(#cover:not(.hide)) #yearBig,
+body:has(#cover:not(.hide)) #legend,
+body:has(#cover:not(.hide)) #tlWrap,
+body:has(#cover:not(.hide)) #notice,
+body:has(#cover:not(.hide)) #hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#topbar, #yearBig, #legend, #tlWrap, #notice {
+  transition: opacity 0.6s ease;
+}
+
+/* 2. 頂欄防遮擋漸變背板，避免地圖國名（如 MONGOLIA）與頂欄按鈕視覺衝突 */
+#topbar {
+  background: linear-gradient(180deg, rgba(5, 7, 12, 0.92) 0%, rgba(5, 7, 12, 0.68) 68%, rgba(5, 7, 12, 0) 100%);
+  padding-bottom: 10px;
+}
+
+/* 3. 甘特圖視窗進一步緊湊化，確保 900px 視窗免滾動一次睇晒五大洲 */
+#chartModal {
+  inset: 68px 20px 92px 20px;
+  padding: 14px 18px;
+  gap: 8px;
+}
+#chartHead {
+  padding-bottom: 8px;
+}
+#chartHead .chart-meta {
+  font-size: 12px;
+  color: var(--txt2);
+  margin-left: 12px;
+  font-weight: 400;
+}
+
+/* 4. 甘特圖懸浮 Tooltip 卡片 */
+#ganttTip {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  background: rgba(10, 14, 24, 0.96);
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--txt);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+#ganttTip.show { opacity: 1; }
+#ganttTip b { color: var(--gold); font-family: var(--serif); font-size: 13px; display: block; margin-bottom: 2px; }
+
+</style>
+</head>
+<body>
+<div id="globeWrap"><canvas id="globeCv"></canvas></div>
+<div id="mapWrap"><canvas id="flatCv"></canvas></div>
+
+<div id="topbar">
+  <div class="brand">历史地球仪 <b>HISTORY ATLAS</b></div>
+  <div class="seg">
+    <button id="bGlobe" class="on">地球</button>
+    <button id="bFlat">平面地图</button>
+  </div>
+  <button id="bHome">中国视图</button>
+  <button id="bCompare">同期文明图谱</button>
+  <div id="eraChip">时代：<b id="eraName">—</b></div>
+</div>
+<div id="yearBig"><span id="yearNum">—</span><small id="yearSub">年份</small></div>
+<div id="legend"><div class="t">政权 · 疆域示意</div><div id="legendRows"></div></div>
+
+<div id="panel">
+  <div class="head"><span class="year" id="pYear"></span><span class="tag" id="pTag"></span></div>
+  <div class="title" id="pTitle"></div>
+  <img id="mascot" alt="华夏史官">
+  <canvas id="animCv"></canvas>
+  <div id="bubble"></div>
+  <div class="btns">
+    <button id="bRead">朗读</button>
+    <button id="bClose">收起</button>
+  </div>
+</div>
+
+<div id="tlWrap">
+  <div id="tl"></div>
+  <div id="tlCtl">
+    <div class="spd" id="spd">
+      <button data-v="1">1×</button><button data-v="4">4×</button><button data-v="16" class="on">16×</button>
+    </div>
+    <button id="bPlay">▶ 播放</button>
+  </div>
+</div>
+
+<div id="hint">拉动下方时间轴 · 或按「播放」自动演示（公元前 2100 → 2026 年）</div>
+<div id="notice">各时期疆域以现代省级边界拼合示意，非精确古边界。<br>世界底图：Natural Earth（公有领域）；<br>街道底图：Esri World Dark Gray · © OpenStreetMap contributors。<br>本页为参赛作品 v1.0 · 世界与中国通史 · 公元前 2100 — 2026 年（152 政权 · 五大洲全景）。</div>
+
+<div id="cover">
+  <h1>历史地球仪</h1>
+  <div class="sub">HISTORY ATLAS · 一部可以转动的时间机器</div>
+  <div class="meta">演示 v1.0 · 世界与中国通史 · 公元前 2100 — 2026 年（152 政权 · 五大洲全景）</div>
+  <div class="meta" style="opacity:.72;margin-top:10px">拖拽旋转地球 · 滚轮无限缩放 · 拖动时间轴穿越四千年</div>
+  <button id="bStart">开 始 探 索</button>
+</div>
+
+<div id="chartModal">
+  <div id="chartHead"><h2>同期文明图谱 · 东西方对比</h2><button id="bCloseChart">关闭</button></div>
+  <div id="chartBody"><svg id="swimlaneSvg" viewBox="0 0 1100 600"></svg></div>
+</div>
+
+<script src="https://fastly.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="window.__THREE_FAIL=1;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=function(){window.__THREE_FAIL=0;if(window.__init3D)window.__init3D();};document.head.appendChild(s)"></script>
+<script>
+/* ================= 数据 ================= */
+const DATA=/*__DATA__*/null;
+const LAND=DATA.LAND;
+const MASCOT='__MASCOT_B64__';
+const MASCOT_OK=typeof MASCOT==='string'&&!MASCOT.startsWith('__');
+const Y_A=-2100,Y_B=2026;
+const ERAS=[
+ {from:-2070,to:-1600,name:"夏",color:"#d8a13a"},
+ {from:-1600,to:-1046,name:"商",color:"#c96f4a"},
+ {from:-1046,to:-771,name:"西周",color:"#e0b35c"},
+ {from:-770,to:-476,name:"春秋",color:"#5b8def"},
+ {from:-475,to:-221,name:"战国",color:"#8a6bb8"},
+ {from:-221,to:-206,name:"秦",color:"#b3544e"},
+ {from:-206,to:220,name:"汉",color:"#b4653f"},
+ {from:220,to:280,name:"三国",color:"#4f7fb8"},
+ {from:265,to:420,name:"晋",color:"#b08a5a"},
+ {from:420,to:589,name:"南北朝",color:"#7d5a4a"},
+ {from:581,to:618,name:"隋",color:"#4f9d8a"},
+ {from:618,to:907,name:"唐",color:"#c9883a"},
+ {from:907,to:960,name:"五代十国",color:"#9e8a5a"},
+ {from:960,to:1279,name:"宋 · 辽金",color:"#5f9e9e"},
+ {from:1271,to:1368,name:"元",color:"#4f9e7a"},
+ {from:1368,to:1644,name:"明",color:"#b04a3f"},
+ {from:1636,to:1912,name:"清",color:"#b09a4f"},
+ {from:1912,to:1949,name:"民国",color:"#4f7f9e"},
+ {from:1949,to:2026,name:"共和国",color:"#c8443e"}
+];
+const EVENTS=[
+ {y:-2070,t:"大禹治水 · 夏朝建立",d:"大禹治水划定九州，启承父业，中国历史上第一个世袭王朝——夏朝建立。",tag:"建国",p:[113,34.4]},
+ {y:-1600,t:"鸣条之战 · 商汤灭夏",d:"商汤兴兵伐夏桀，决战于鸣条，夏亡商立，青铜文明兴起。",tag:"战争",p:[115.6,34.4]},
+ {y:-1300,t:"盘庚迁殷 · 殷墟建都",d:"商王盘庚迁都于殷（今河南安阳）。宫殿、宗庙与民居渐次而起，甲骨与青铜在此写下中国最早的信史。",tag:"建都",anim:"city",p:[114.35,36.1]},
+ {y:-1046,t:"牧野之战 · 武王伐纣",d:"周武王会盟诸侯，与商纣王战于牧野，纣王自焚，西周建立。",tag:"战争",p:[113.9,35.2]},
+ {y:-841,t:"国人暴动 · 共和行政",d:"周厉王被逐，周召二公共掌朝政，史称「共和」，中国始有确切纪年。",tag:"政治",p:[108.9,34.3]},
+ {y:-770,t:"平王东迁 · 春秋开幕",d:"犬戎攻破镐京，周平王东迁洛邑。王纲解纽，诸侯并起，春秋时代开始。",tag:"迁都",p:[112.45,34.68]},
+ {y:-651,t:"葵丘会盟 · 齐桓公称霸",d:"齐桓公会诸侯于葵丘，尊王攘夷，九合诸侯，一匡天下，成为春秋首霸。",tag:"会盟",p:[115.3,34.4]},
+ {y:-403,t:"三家分晋 · 战国开幕",d:"韩、赵、魏三家分晋，得周王册命为诸侯。战国七雄格局就此形成。",tag:"政治",p:[112.5,35.5]},
+ {y:-356,t:"商鞅变法 · 秦始强",d:"秦孝公用商鞅，废井田、奖耕战、行县制。秦国自此富国强兵，奠定统一根基。",tag:"变法",p:[108.9,34.3]},
+ {y:-221,t:"秦灭六国 · 天下一统",d:"自前230年起，秦次第灭韩、赵、魏、楚、燕、齐。至此天下一统，秦朝建立。",tag:"统一",anim:"unify",p:[108.9,34.3]},
+ {y:-209,t:"陈胜吴广起义",d:"大泽乡揭竿而起，天下云集响应，秦帝国风雨飘摇。",tag:"起义",p:[117.1,33.5]},
+ {y:-202,t:"刘邦称帝 · 西汉建立",d:"楚汉相争落幕，刘邦定都长安，西汉建立。",tag:"建国",p:[108.9,34.3]},
+ {y:-138,t:"张骞出使西域",d:"张骞凿空西域，丝绸之路自此开辟，东西文明开始对话。",tag:"外交",p:[108.9,34.3]},
+ {y:-60,t:"西域都护府设立",d:"汉设西域都护府，天山南北正式纳入版图。",tag:"政治",p:[84.2,41.8]},
+ {y:8,t:"王莽代汉 · 新朝",d:"王莽篡汉建新，推行复古改制，天下随之动荡。",tag:"政治",p:[108.9,34.3]},
+ {y:25,t:"光武中兴 · 东汉建立",d:"刘秀称帝于洛阳，重整河山，史称光武中兴。",tag:"建国",p:[112.45,34.68]},
+ {y:105,t:"蔡伦改进造纸术",d:"蔡伦总结前人经验，改进造纸工艺，纸张从此走向世界。",tag:"科技",anim:"light",p:[112.45,34.68]},
+ {y:184,t:"黄巾起义",d:"黄巾军席卷八州，汉室自此名存实亡。",tag:"起义",p:[115,35]},
+ {y:208,t:"赤壁之战",d:"孙刘联军以少胜多，火烧赤壁，三分天下雏形初现。",tag:"战争",p:[113.9,29.8]},
+ {y:220,t:"曹丕代汉 · 三国鼎立",d:"曹丕称帝建魏，汉朝灭亡；随后蜀汉、东吴相继建立，三国时代开始。",tag:"建国",p:[112.45,34.68]},
+ {y:265,t:"西晋建立",d:"司马炎代魏称帝，建立西晋。",tag:"建国",p:[112.45,34.68]},
+ {y:280,t:"西晋灭吴 · 天下一统",d:"晋军顺江东下攻灭东吴，三国归晋，天下重归一统。",tag:"统一",p:[118.8,32.06]},
+ {y:383,t:"淝水之战",d:"前秦大军败于淝水，风声鹤唳，南北对峙格局就此奠定。",tag:"战争",p:[117,32.3]},
+ {y:494,t:"北魏迁都洛阳",d:"孝文帝迁都洛阳，推行全面汉化改革。",tag:"迁都",p:[112.45,34.68]},
+ {y:589,t:"隋灭陈 · 再归一统",d:"隋军渡江灭陈，结束近三百年分裂，中国再归一统。",tag:"统一",p:[118.8,32.06]},
+ {y:605,t:"开凿大运河",d:"百万民夫凿通南北五大水系，天下漕运由此而兴。",tag:"工程",anim:"city",p:[112.45,34.68]},
+ {y:626,t:"玄武门之变 · 贞观开启",d:"李世民登基，开创贞观之治，大唐盛世由此启航。",tag:"政治",p:[108.9,34.3]},
+ {y:690,t:"武则天称帝",d:"武则天改唐为周，成为中国历史上唯一的女皇帝。",tag:"政治",p:[112.45,34.68]},
+ {y:751,t:"怛罗斯之战",d:"唐军与阿拉伯帝国交锋于怛罗斯，造纸术随之西传。",tag:"战争",p:[71.4,42.9]},
+ {y:755,t:"安史之乱",d:"安禄山起兵范阳，盛世就此转折，大唐由盛转衰。",tag:"战争",p:[116.4,39.9]},
+ {y:907,t:"朱温代唐 · 五代开始",d:"朱温废唐称帝，五代十国乱世开启。",tag:"政治",p:[114.3,34.8]},
+ {y:960,t:"陈桥兵变 · 北宋建立",d:"赵匡胤黄袍加身，定都开封，北宋建立。",tag:"建国",p:[114.3,34.8]},
+ {y:1005,t:"澶渊之盟",d:"宋辽约为兄弟之国，换来百年和平与边境繁荣。",tag:"会盟",p:[115,35.7]},
+ {y:1041,t:"毕昇发明活字印刷",d:"毕昇发明胶泥活字，印刷术飞跃，知识传播加速。",tag:"科技",anim:"light",p:[114.3,34.8]},
+ {y:1127,t:"靖康之变 · 北宋亡",d:"金军攻破开封，徽钦二帝被掳，北宋灭亡。",tag:"战争",p:[114.3,34.8]},
+ {y:1138,t:"南宋定都临安",d:"宋室南渡，定都临安（今杭州），偏安江南。",tag:"迁都",p:[120.15,30.27]},
+ {y:1206,t:"成吉思汗建立蒙古国",d:"铁木真统一草原各部，被尊为成吉思汗，蒙古帝国崛起。",tag:"建国",p:[110.5,48.5]},
+ {y:1271,t:"忽必烈建元 · 定都大都",d:"忽必烈取《易经》「大哉乾元」，建立元朝，定都大都（今北京）。",tag:"建国",p:[116.4,39.9]},
+ {y:1279,t:"崖山海战 · 南宋亡",d:"崖山一战，陆秀夫负帝蹈海，南宋灭亡，元朝统一。",tag:"战争",p:[113.1,22.2]},
+ {y:1368,t:"朱元璋称帝 · 明朝建立",d:"朱元璋驱逐蒙元，定都南京，明朝建立。",tag:"建国",p:[118.8,32.06]},
+ {y:1405,t:"郑和下西洋",d:"宝船七下西洋，航线远至东非，比欧洲大航海早了近百年。",tag:"航海",p:[118.8,32.06]},
+ {y:1421,t:"迁都北京",d:"永乐迁都北京，紫禁城落成，奠定此后五百年都城格局。",tag:"迁都",p:[116.4,39.9]},
+ {y:1644,t:"清军入关 · 定鼎北京",d:"清军入关定都北京，中国进入清朝统治时期。",tag:"战争",p:[116.4,39.9]},
+ {y:1683,t:"清朝统一台湾",d:"施琅收复台湾，设府置县，台湾正式纳入清朝版图。",tag:"统一",p:[120.2,23]},
+ {y:1720,t:"康乾盛世",d:"人口、疆域与国力达于顶峰，中国是当时世界最大经济体。",tag:"盛世",p:[116.4,39.9]},
+ {y:1840,t:"鸦片战争",d:"坚船利炮叩开国门，中国近代史由此开端。",tag:"战争",p:[113.26,23.13]},
+ {y:1912,t:"中华民国成立",d:"清帝退位，两千余年帝制终结，中华民国成立。",tag:"建国",p:[118.8,32.06]},
+ {y:1937,t:"七七事变 · 全面抗战",d:"卢沟桥的枪声拉开了全民族抗战的序幕。",tag:"战争",p:[116.4,39.9]},
+ {y:1945,t:"抗战胜利",d:"十四年浴血奋战，终迎胜利，台湾重光。",tag:"胜利",p:[116.4,39.9]},
+ {y:1949,t:"中华人民共和国成立",d:"开国大典上，五星红旗在天安门广场升起，中国人民从此站起来了。",tag:"开国",anim:"light",p:[116.4,39.9]},
+ {y:1978,t:"改革开放",d:"从家庭联产承包到经济特区，中国驶入发展快车道。",tag:"改革",p:[116.4,39.9]},
+ {y:1997,t:"香港回归",d:"香港回归祖国，一国两制成功实践。",tag:"统一",p:[114.2,22.3]},
+ {y:2001,t:"加入世界贸易组织",d:"中国入世，深度融入全球经济。",tag:"经济",p:[116.4,39.9]},
+ {y:2008,t:"北京奥运会",d:"百年奥运，梦圆北京，世界重新认识中国。",tag:"盛事",p:[116.4,39.9]},
+ {y:2013,t:"一带一路倡议",d:"共建「一带一路」，连接亚欧大陆的新丝路。",tag:"外交",p:[116.4,39.9]},
+ {y:2026,t:"今日中国",d:"从夏朝到今天，四千余年薪火相传。此刻的你，正站在历史的最新一页。",tag:"当代",p:[116.4,39.9]},
+ /* ---- 世界大事（M3 第四步） ---- */
+ {y:-753,t:"罗马建城",d:"相传罗慕路斯在台伯河畔建城，日后将成为横跨三大洲的帝国。",tag:"建国",p:[12.5,41.9]},
+ {y:-509,t:"罗马共和国建立",d:"贵族驱逐末代国王塔克文，罗马改行共和制，元老院与执政官共治。",tag:"政治",p:[12.5,41.9]},
+ {y:-508,t:"雅典民主改革",d:"克里斯提尼改革确立公民大会制度，西方民主政治的源头。",tag:"政治",p:[23.7,37.98]},
+ {y:-264,t:"布匿战争开始",d:"罗马与迦太基争夺地中海霸权，三次大战后迦太基城化为废墟。",tag:"战争",p:[10.3,36.8]},
+ {y:-27,t:"罗马帝国开启",d:"屋大维获「奥古斯都」尊号，罗马从共和国进入帝国时代。",tag:"政治",p:[12.5,41.9]},
+ {y:395,t:"罗马帝国分治",d:"狄奥多西一世临终将帝国分给二子：西都罗马、东都君士坦丁堡。",tag:"政治",p:[12.5,41.9]},
+ {y:476,t:"西罗马帝国灭亡",d:"日耳曼雇佣兵首领奥多亚克废黜末帝，西罗马落幕，欧洲进入中世纪。",tag:"战争",p:[12.5,41.9]},
+ {y:1453,t:"君士坦丁堡陷落",d:"奥斯曼苏丹穆罕默德二世攻陷千年古都，拜占庭帝国灭亡，中世纪结束。",tag:"战争",p:[28.98,41.01]},
+ {y:987,t:"卡佩王朝建立",d:"于格·卡佩当选法兰克国王，卡佩王朝开启法国近九百年君主世系。",tag:"政治",p:[2.35,48.85]},
+ {y:1328,t:"瓦卢瓦王朝建立",d:"卡佩直系绝嗣，瓦卢瓦家族即位，随后与英格兰爆发百年战争。",tag:"政治",p:[2.35,48.85]},
+ {y:1589,t:"波旁王朝建立",d:"亨利四世开启波旁王朝，结束宗教战争，颁布《南特敕令》。",tag:"政治",p:[2.35,48.85]},
+ {y:1804,t:"拿破仑称帝",d:"拿破仑一世加冕法兰西皇帝，《民法典》随大军传遍欧洲。",tag:"政治",p:[2.35,48.85]},
+ {y:1815,t:"滑铁卢·帝国落幕",d:"拿破仑兵败滑铁卢，波旁王朝复辟，欧洲开启维也纳体系。",tag:"战争",p:[4.4,50.7]},
+ {y:1870,t:"第三共和建立",d:"普法战争色当兵败，帝制终结，法兰西第三共和国宣告成立。",tag:"政治",p:[2.35,48.85]},
+ {y:1803,t:"路易斯安那购地",d:"美国以 1500 万美元从法国购得密西西比河以西两百万平方公里土地。",tag:"政治",p:[-90.0,30.0]},
+ {y:1819,t:"佛罗里达并入",d:"亚当斯-奥尼斯条约签订，西班牙割让佛罗里达，美国版图南拓至墨西哥湾。",tag:"政治",p:[-82.5,28.0]},
+ {y:1845,t:"得克萨斯并入",d:"孤星共和国并入美国，美墨战争随后爆发，西南大片土地易手。",tag:"政治",p:[-97.7,31.0]},
+ {y:1853,t:"西进抵达太平洋",d:"加兹登购地完成本土四十八州，美国疆域横贯两洋。",tag:"政治",p:[-118.2,34.0]},
+ {y:1867,t:"购买阿拉斯加",d:"美国以 720 万美元从俄国购得阿拉斯加，疆域北达北冰洋。",tag:"政治",p:[-150.0,62.0]},
+ {y:794,t:"迁都平安京",d:"桓武天皇迁都平安京（京都），平安时代开启，国风文化繁盛。",tag:"政治",p:[135.7,35.0]},
+ {y:1185,t:"镰仓幕府开幕",d:"源赖朝灭平氏，设幕府于镰仓，武士政权登上历史舞台。",tag:"政治",p:[139.5,35.3]},
+ {y:1603,t:"江户幕府开幕",d:"德川家康受封征夷大将军，江户时代开启两百六十余年太平。",tag:"政治",p:[139.7,35.7]},
+ {y:1868,t:"明治维新",d:"王政复古，幕府终结，日本脱亚入欧，迅速跻身列强。",tag:"政治",p:[139.7,35.7]},
+ {y:1721,t:"彼得称帝",d:"彼得一世加冕全俄罗斯皇帝，俄罗斯帝国崛起于波罗的海沿岸。",tag:"政治",p:[30.3,59.9]},
+ {y:1917,t:"十月革命",d:"布尔什维克攻占冬宫，世界上第一个社会主义国家苏联诞生。",tag:"革命",p:[30.3,59.9]},
+ {y:1991,t:"苏联解体",d:"克里姆林宫红旗落地，十五个加盟共和国各自独立。",tag:"政治",p:[37.6,55.75]},
+ {y:1066,t:"诺曼征服",d:"征服者威廉跨海登陆黑斯廷斯，英格兰进入诺曼王朝。",tag:"战争",p:[-0.1,51.5]},
+ {y:1688,t:"光荣革命",d:"议会迎立威廉三世，《权利法案》奠定君主立宪制。",tag:"政治",p:[-0.12,51.5]},
+ {y:1707,t:"大不列颠联合",d:"英格兰与苏格兰合并为大不列颠王国，日不落帝国启航。",tag:"政治",p:[-3.2,55.9]},
+ {y:1520,t:"苏莱曼大帝即位",d:"立法者苏莱曼登基，奥斯曼帝国进入横跨欧亚非的极盛世纪。",tag:"政治",p:[28.98,41.0]},
+ {y:1923,t:"土耳其共和国成立",d:"凯末尔废除苏丹制，六百年奥斯曼落幕，现代土耳其崛起。",tag:"建国",p:[32.85,39.9]},
+ {y:1526,t:"莫卧儿帝国建立",d:"巴布尔帕尼帕特一战定天下，南亚最后一个大帝国开启。",tag:"战争",p:[77.2,28.6]},
+ {y:1858,t:"英属印度成立",d:"东印度公司收归王室直辖，维多利亚女王加冕印度女皇。",tag:"政治",p:[77.2,28.6]},
+ {y:1947,t:"印度独立",d:"印巴分治，甘地非暴力抗争迎来独立，殖民时代渐终。",tag:"建国",p:[77.2,28.6]},
+ {y:1701,t:"普鲁士王国建立",d:"腓特烈一世加冕为王，欧洲新兴军事强国崭露头角。",tag:"建国",p:[13.4,52.5]},
+ {y:1871,t:"德意志帝国成立",d:"威廉一世凡尔赛镜厅加冕，铁与血统一德意志。",tag:"建国",p:[13.4,52.5]},
+ {y:1933,t:"第三帝国建立",d:"希特勒出任总理，纳粹攫取政权，欧洲走向深渊。",tag:"政治",p:[13.4,52.5]},
+ {y:1990,t:"两德统一",d:"柏林墙倒塌次年，联邦德国与民主德国重新合一。",tag:"政治",p:[13.4,52.5]},
+ {y:224,t:"萨珊波斯建立",d:"阿尔达希尔一世推翻帕提亚，波斯第二帝国雄踞西亚四百年。",tag:"建国",p:[53.7,32.4]},
+ {y:1501,t:"萨法维王朝建立",d:"伊斯玛仪一世立国，波斯第三帝国以什叶派为国教。",tag:"建国",p:[53.7,32.4]},
+ {y:1925,t:"巴列维王朝建立",d:"礼萨汗加冕，伊朗开启现代化改革之路。",tag:"政治",p:[53.7,32.4]},
+ {y:1479,t:"卡斯蒂利亚-阿拉贡联合",d:"伊莎贝拉与费尔南多联姻合国，西班牙双王时代开启。",tag:"政治",p:[-3.7,40.4]},
+ {y:1516,t:"哈布斯堡西班牙",d:"查理五世继承西班牙王位，疆域遍布欧陆与美洲。",tag:"政治",p:[-3.7,40.4]},
+ {y:1588,t:"无敌舰队覆灭",d:"西班牙无敌舰队败于英吉利海峡，海上霸权易主。",tag:"战争",p:[-6.0,43.5]},
+ {y:1640,t:"葡萄牙光复",d:"布拉干萨公爵登基，摆脱西班牙共主，葡萄牙重获独立。",tag:"政治",p:[-9.1,38.7]},
+ {y:632,t:"阿拉伯帝国崛起",d:"阿拉伯人自半岛出发东征西讨，百年间建成横跨亚非欧的大帝国。",tag:"建国",p:[46.7,24.6]},
+ {y:800,t:"查理曼加冕",d:"教皇为查理曼加冕，欧洲中世纪「神圣罗马」传统由此开端。",tag:"政治",p:[2.35,48.85]},
+ {y:1215,t:"大宪章签署",d:"英王约翰被迫签署大宪章，王权受限，法治传统萌芽。",tag:"政治",p:[-0.1,51.5]},
+ {y:1299,t:"奥斯曼帝国建立",d:"奥斯曼一世在小亚细亚立国，此后六百年纵横欧亚非。",tag:"建国",p:[29,40.2]},
+ {y:1321,t:"但丁完成《神曲》",d:"地狱、炼狱、天堂三界旅程，标志文艺复兴黎明的文学先声。",tag:"文化",anim:"reveal",r:" 神曲",p:[11.3,43.8]},
+ {y:1455,t:"古腾堡印刷术",d:"金属活字印刷《圣经》，知识复制从此告别手抄时代。",tag:"科技",anim:"reveal",r:" 古腾堡圣经",p:[8.25,49.98]},
+ {y:1492,t:"哥伦布到达美洲",d:"三艘帆船西渡大西洋，「发现」新大陆，全球航路时代开启。",tag:"航海",p:[-70,19]},
+ {y:1503,t:"达芬奇《蒙娜丽莎》",d:"永恒的微笑在佛罗伦萨落笔，文艺复兴艺术的巅峰之作。",tag:"文化",anim:"reveal",r:" 蒙娜丽莎",p:[11.25,43.77]},
+ {y:1543,t:"哥白尼《天体运行论》",d:"日心说出版，人类把地球从宇宙中心移开。",tag:"科技",anim:"reveal",r:" 天体运行论",p:[19.9,50.06]},
+ {y:1687,t:"牛顿《自然哲学的数学原理》",d:"万有引力与运动三定律，经典物理学的奠基之作。",tag:"科技",anim:"reveal",r:" 数学原理",p:[-0.12,51.5]},
+ {y:1769,t:"瓦特改良蒸汽机",d:"分离式冷凝器让蒸汽机效率倍增，工业革命的引擎轰鸣启动。",tag:"科技",anim:"reveal",r:" 蒸汽机",p:[-3.98,55.5]},
+ {y:1776,t:"美国独立宣言",d:"十三个殖民地宣告独立，「人人生而平等」传遍世界。",tag:"建国",p:[-75.1,39.95]},
+ {y:1789,t:"法国大革命",d:"巴士底狱陷落，自由、平等、博爱席卷欧洲。",tag:"革命",p:[2.35,48.85]},
+ {y:1879,t:"爱迪生点亮电灯",d:"竹丝碳化灯丝燃亮 13 小时，人类从此驱散黑夜。",tag:"科技",anim:"reveal",r:" 电灯",p:[-74,40.7]},
+ {y:1903,t:"莱特兄弟首飞",d:"「飞行者一号」空中停留 12 秒，人类插上翅膀。",tag:"科技",anim:"reveal",r:" 飞行者一号",p:[-75.8,35.8]},
+ {y:1928,t:"弗莱明发现青霉素",d:"培养皿中的青霉杀死病菌，抗生素时代开启。",tag:"科技",p:[-0.12,51.5]},
+ {y:1957,t:"第一颗人造卫星",d:"斯普特尼克一号进入轨道，太空时代拉开序幕。",tag:"科技",anim:"reveal",r:" 斯普特尼克",p:[37.6,55.75]},
+ {y:1969,t:"阿波罗11号登月",d:"「个人一小步，人类一大步」，人类足迹踏上月球。",tag:"科技",anim:"reveal",r:" 登月",p:[-80.7,28.6]},
+ {y:1991,t:"万维网诞生",d:"伯纳斯-李发布 WorldWideWeb，全球信息互联的时代到来。",tag:"科技",anim:"reveal",r:" 万维网",p:[6.14,46.2]},
+ {y:2007,t:"iPhone 发布",d:"多点触控智能手机问世，移动互联网走进每个人的口袋。",tag:"科技",anim:"reveal",r:" iPhone",p:[-122,37.4]},
+ {y:1324,t:"曼萨·穆萨麦加朝圣",d:"马里皇帝率万人大队赴麦加，沿途挥洒黄金震动欧亚，廷巴克图成为学术中心。",tag:"世界",p:[-3,16.8]},
+ {y:1816,t:"阿根廷独立",d:"拉普拉塔联合省在图库曼宣布脱离西班牙独立，南美解放运动进入高潮。",tag:"建国",p:[-65,26.8]},
+ {y:1822,t:"巴西独立",d:"巴西脱离葡萄牙宣布独立，建立巴西帝国，拉丁美洲最大国家诞生。",tag:"建国",p:[-46.6,23.5]},
+ {y:-814,t:"迦太基建城",d:"腓尼基人狄多女王在北非建城迦太基，此后数百年称雄西地中海。",tag:"建国",anim:"city",p:[10.3,36.85]},
+ {y:-264,t:"布匿战争爆发",d:"罗马与迦太基为争夺西地中海霸权开战，汉尼拔翻越阿尔卑斯成为千古传奇。",tag:"战争",p:[10.3,36.85]},
+ {y:-146,t:"迦太基灭亡",d:"第三次布匿战争结束，罗马夷平迦太基城，北非并入罗马版图。",tag:"战争",p:[10.3,36.85]},
+ {y:-280,t:"亚历山大图书馆建成",d:"托勒密王朝在亚历山大港建起古代世界最大图书馆，希腊化文明巅峰。",tag:"科技",anim:"light",p:[29.9,31.2]},
+ {y:-48,t:"亚历山大图书馆遭焚",d:"凯撒征埃及时战火波及，馆藏数十万卷莎草纸毁于一炬。",tag:"战争",p:[29.9,31.2]},
+ {y:969,t:"法蒂玛王朝建都开罗",d:"法蒂玛王朝征服埃及，新建都城开罗，并创立爱资哈尔清真寺与大学。",tag:"建都",anim:"city",p:[31.25,30.05]},
+ {y:1187,t:"萨拉丁收复耶路撒冷",d:"哈丁之战后萨拉丁光复耶路撒冷，阿尤布王朝威震地中海。",tag:"战争",anim:"light",p:[31.78,35.2]},
+ {y:1260,t:"艾因贾鲁特之战",d:"马穆鲁克骑兵在艾因贾鲁特大破蒙古军，终结蒙古西征不败神话。",tag:"战争",anim:"light",p:[35.33,32.55]},
+ {y:1517,t:"马穆鲁克亡于奥斯曼",d:"奥斯曼攻占开罗，马穆鲁克苏丹国灭亡，埃及并入奥斯曼帝国。",tag:"战争",p:[31.25,30.05]},
+ {y:830,t:"黄金之国载入文献",d:"阿拉伯地理学家赫瓦里兹米首载加纳——「黄金之国」，跨撒哈拉黄金与食盐商路自此贯通。",tag:"贸易",anim:"light",p:[-7.9,15.2]},
+ {y:1076,t:"穆拉比特攻陷库姆比",d:"柏柏尔王朝穆拉比特南下攻陷加纳都城库姆比，加纳霸权从此衰落。",tag:"战争",p:[-7.9,15.2]},
+ {y:1468,t:"桑尼·阿里夺占廷巴克图",d:"桑海王桑尼·阿里率木舟舰队攻占廷巴克图与杰内，控制尼日尔河贸易。",tag:"战争",anim:"light",p:[-3.0,16.77]},
+ {y:1493,t:"阿斯基亚大帝登位",d:"穆罕默德·杜尔建立阿斯基亚王朝，桑海政治稳定、商贸繁荣，进入黄金时代。",tag:"建国",anim:"light",p:[-0.05,16.27]},
+ {y:1591,t:"汤迪比战役",d:"摩洛哥火枪军在汤迪比大破桑海骑兵，西非最后一个大帝国就此落幕。",tag:"战争",p:[-0.05,16.27]},
+ {y:1325,t:"特诺奇蒂特兰建城",d:"墨西卡人于特斯科科湖岛建城，阿兹特克文明的都城就此奠基。",tag:"建都",anim:"city",p:[-99.13,19.43]},
+ {y:1428,t:"阿兹特克三方同盟",d:"特诺奇蒂特兰联合特斯科科与特拉科潘击败特帕内克，阿兹特克帝国崛起。",tag:"建国",anim:"light",p:[-99.13,19.43]},
+ {y:1438,t:"帕查库特克登基",d:"帕查库特克击败昌卡人后即位，印加开始大扩张，「塔万廷苏约」帝国成形。",tag:"建国",anim:"light",p:[-72.0,-13.5]},
+ {y:1521,t:"特诺奇蒂特兰陷落",d:"科尔特斯攻陷特诺奇蒂特兰，阿兹特克帝国灭亡，新西班牙建立。",tag:"战争",p:[-99.13,19.43]},
+ {y:1533,t:"库斯科陷落",d:"皮萨罗处死印加王阿塔瓦尔帕并占领库斯科，印加帝国灭亡。",tag:"战争",p:[-72.0,-13.5]},
+ {y:-359,t:"腓力二世改革马其顿",d:"腓力二世组建马其顿方阵并统一希腊，城邦时代进入马其顿主导。",tag:"政治",anim:"light",p:[22.9,40.6]},
+ {y:-334,t:"亚历山大东征",d:"亚历山大率军跨海东征，十年间征服波斯帝国，兵锋直至印度河。",tag:"战争",anim:"light",p:[26.5,38.9]},
+ {y:-323,t:"亚历山大病逝·帝国分裂",d:"亚历山大殁于巴比伦，部将瓜分帝国，希腊化时代开始。",tag:"政治",p:[44.4,33.3]},
+ {y:-146,t:"罗马吞并希腊",d:"科林斯陷落，希腊诸城并入罗马，希腊化时代落幕。",tag:"战争",p:[23.7,37.9]},
+ {y:1611,t:"古斯塔夫二世即位",d:"「北方雄狮」登基，瑞典开始波罗的海霸权之路。",tag:"建国",anim:"light",p:[18.07,59.33]},
+ {y:1632,t:"吕岑会战",d:"三十年战争中瑞典大胜但古斯塔夫阵亡，欧洲格局改写。",tag:"战争",p:[12.13,51.25]},
+ {y:1709,t:"波尔塔瓦惨败",d:"查理十二世远征俄罗斯惨败，瑞典霸权急转直下。",tag:"战争",p:[34.55,49.58]},
+ {y:1721,t:"尼斯塔德和约",d:"大北方战争落幕，瑞典波罗的海帝国终结，俄罗斯崛起。",tag:"政治",p:[30.3,59.9]},
+ {y:1568,t:"八十年战争爆发",d:"尼德兰十七省起义反抗西班牙，独立战争拉开序幕。",tag:"战争",anim:"light",p:[4.9,52.37]},
+ {y:1581,t:"荷兰共和国成立",d:"乌得勒支同盟发布「弃绝法案」废黜腓力二世，联省共和国诞生。",tag:"建国",anim:"light",p:[4.9,52.37]},
+ {y:1602,t:"东印度公司成立",d:"荷兰东印度公司成立，「海上马车夫」称雄全球贸易。",tag:"贸易",anim:"light",p:[4.48,52.09]},
+ {y:1648,t:"明斯特和约",d:"三十年战争结束，西班牙正式承认荷兰独立。",tag:"政治",p:[7.63,51.96]},
+ {y:1569,t:"卢布林联合",d:"波兰与立陶宛合并为联邦，成为欧洲面积最大国家之一。",tag:"建国",anim:"light",p:[21.0,52.23]},
+ {y:1683,t:"维也纳之战",d:"索别斯基率翼骑兵驰援维也纳，击退奥斯曼大军。",tag:"战争",anim:"light",p:[16.37,48.21]},
+ {y:1772,t:"第一次瓜分波兰",d:"俄普奥三国首次瓜分波兰，联邦疆土大减。",tag:"政治",p:[21.0,52.23]},
+ {y:1795,t:"波兰亡国",d:"第三次瓜分完成，波兰立陶宛联邦从地图上消失。",tag:"战争",p:[21.0,52.23]},
+ {y:962,t:"奥托一世加冕",d:"教皇为奥托一世加冕，神圣罗马帝国建立。",tag:"建国",anim:"light",p:[12.5,41.9]},
+ {y:1077,t:"卡诺莎之辱",d:"亨利四世雪地跪候三天，向教皇格里高利七世请罪。",tag:"政治",p:[10.4,44.5]},
+ {y:1204,t:"十字军攻陷君士坦丁堡",d:"第四次十字军攻入君士坦丁堡，威尼斯赚得「八分之三的帝国」。",tag:"战争",anim:"light",p:[28.98,41.01]},
+ {y:1397,t:"卡尔马联盟",d:"玛格丽特一世统合丹麦、挪威、瑞典，北欧三国共主。",tag:"建国",anim:"light",p:[16.36,56.66]},
+ {y:1523,t:"瑞典脱离联盟",d:"古斯塔夫·瓦萨当选瑞典国王，卡尔马联盟解体。",tag:"政治",p:[18.07,59.33]},
+ {y:1555,t:"奥格斯堡和约",d:"「教随国定」确立，诸侯自决信仰，宗教改革定型。",tag:"政治",p:[10.9,48.37]},
+ {y:1806,t:"神罗解体",d:"弗朗茨二世退位，延续八百余年的神圣罗马帝国终结。",tag:"政治",p:[16.37,48.21]},
+ {y:1861,t:"意大利王国成立",d:"意大利王国宣告成立，教皇国仅余罗马一隅。",tag:"建国",anim:"light",p:[12.5,41.9]},
+ {y:900,t:"奇琴伊察兴起",d:"玛雅中心北移尤卡坦，奇琴伊察成为后古典时代霸主。",tag:"建设",anim:"light",p:[-88.57,20.68]},
+ {y:1441,t:"玛雅潘毁弃",d:"玛雅潘同盟瓦解，北尤卡坦城邦时代落幕。",tag:"战争",p:[-89.57,20.63]},
+ {y:1536,t:"丹麦改宗路德宗",d:"克里斯蒂安三世确立路德宗国教，宗教改革席卷北欧。",tag:"政治",p:[12.57,55.68]},
+ {y:1814,t:"基尔条约",d:"拿破仑战争落幕，丹麦将挪威割让予瑞典。",tag:"政治",p:[10.75,59.91]},
+];
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+function fmtYear(y){return y<0?'公元前 '+(-y)+' 年':y===0?'公元元年':'公元 '+y+' 年';}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function curEra(y){let best=null;for(const e of ERAS){if(y>=e.from&&y<=e.to){if(!best)best=e;if(e.from===y){best=e;break;}}}return best;}
+function activeActors(y){return DATA.ACTORS.filter(a=>y>=a.from&&y<=a.to);}
+function centroid(reg){let x=0,y=0,n=0;for(const p of reg){x+=p[0];y+=p[1];n++;}return n?[x/n,y/n]:[0,0];}
+function fx(y){return (y-Y_A)/(Y_B-Y_A)*100;}
+const TW=2048,TH=1024;
+function ex(lon){return (lon+180)/360*TW;}
+function ey(lat){return (90-lat)/180*TH;}
+
+/* ================= 贴图（3D 地球用） ================= */
+const texCv=document.createElement('canvas');texCv.width=TW;texCv.height=TH;
+function drawBase(ctx,W,H,px,py){
+ ctx.fillStyle="#04070d";ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="rgba(90,130,180,.09)";ctx.lineWidth=1;
+ for(let lon=-180;lon<=180;lon+=15){ctx.beginPath();ctx.moveTo(px(lon),0);ctx.lineTo(px(lon),H);ctx.stroke();}
+ for(let lat=-90;lat<=90;lat+=15){ctx.beginPath();ctx.moveTo(0,py(lat));ctx.lineTo(W,py(lat));ctx.stroke();}
+ if(LAND&&LAND.length){
+  ctx.beginPath();
+  for(const ring of LAND){for(let i=0;i<ring.length;i++){const x=px(ring[i][0]),y=py(ring[i][1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
+  ctx.fillStyle="#131e2c";ctx.fill("evenodd");
+  ctx.strokeStyle="#24364c";ctx.lineWidth=1;ctx.stroke();
+ }
+}
+function drawActorsOn(ctx,W,H,px,py,list){
+ for(const a of list){
+  ctx.beginPath();
+  for(const ring of a.region){
+   for(let i=0;i<ring.length;i++){const x=px(ring[i][0]),y=py(ring[i][1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+   ctx.closePath();
+  }
+  ctx.fillStyle=a.color;ctx.globalAlpha=.88;ctx.fill();
+  ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1.5;ctx.stroke();
+ }
+}
+let glTex=null;
+function gc(a,b,t){
+ const la1=a[1]*Math.PI/180,lo1=a[0]*Math.PI/180,la2=b[1]*Math.PI/180,lo2=b[0]*Math.PI/180;
+ const d=Math.acos(Math.sin(la1)*Math.sin(la2)+Math.cos(la1)*Math.cos(la2)*Math.cos(lo2-lo1));
+ if(!d)return a;
+ const A=Math.sin((1-t)*d)/Math.sin(d),B=Math.sin(t*d)/Math.sin(d);
+ const x=A*Math.cos(la1)*Math.cos(lo1)+B*Math.cos(la2)*Math.cos(lo2);
+ const y=A*Math.cos(la1)*Math.sin(lo1)+B*Math.cos(la2)*Math.sin(lo2);
+ const z=A*Math.sin(la1)+B*Math.sin(la2);
+ return [Math.atan2(y,x)*180/Math.PI,Math.atan2(z,Math.hypot(x,y))*180/Math.PI];
+}
+function routePts(r,n){
+ const pts=[];let seg=0,acc=0;
+ for(let i=1;i<r.pts.length;i++)seg+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);
+ for(let i=1;i<r.pts.length;i++){
+  const len=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);
+  const m=Math.max(1,Math.round(n*len/seg));
+  for(let k=0;k<m;k++){pts.push(gc(r.pts[i-1],r.pts[i],k/m));acc++;}
+ }
+ pts.push(r.pts[r.pts.length-1]);
+ return pts;
+}
+function drawRoutesOn(ctx,px,py,active,anim,showName,fs){
+ for(const r of DATA.ROUTES){
+  if(curYear<r.fromY||curYear>r.toY)continue;
+  const pts=routePts(r,36);
+  ctx.beginPath();
+  let started=false;
+  for(let i=0;i<pts.length;i++){
+   const x=px(pts[i][0]),y=py(pts[i][1]);
+   if(!isFinite(x)||!isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6){continue;}
+   if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+  }
+  if(!started)continue;
+  ctx.strokeStyle=r.color;ctx.globalAlpha=r.type==='air'?.95:.8;
+  ctx.lineWidth=2;
+  if(anim){ctx.setLineDash([7,11]);ctx.lineDashOffset=-anim%18;}
+  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  if(showName&&pts.length>4){
+   const m=pts[Math.floor(pts.length/2)];
+   const x=px(m[0]),y=py(m[1]);
+   if(isFinite(x)&&isFinite(y)&&Math.abs(x)<1e6&&Math.abs(y)<1e6){
+    ctx.font='600 '+(fs||12)+'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=6;
+    ctx.fillStyle=r.color;ctx.fillText(r.name,x,y);
+    ctx.shadowBlur=0;
+   }
+  }
+ }
+}
+function redrawTexture(){
+ const ctx=texCv.getContext('2d');
+ drawBase(ctx,TW,TH,ex,ey);
+ drawActorsOn(ctx,TW,TH,ex,ey,activeActors(curYear));
+ drawRoutesOn(ctx,ex,ey,true,0,true,30);
+ if(glTex)glTex.needsUpdate=true;
+}
+
+/* ================= 平面地图引擎（Google Maps 式无限缩放） ================= */
+const flatCv=document.getElementById('flatCv');
+const fctx=flatCv.getContext('2d');
+const TILE=256,MAXZ=19.2;
+let FV={cx:0,cy:0,z:5.3},flatInit=false,flatActive=false;
+function resizeFlat(){flatCv.width=innerWidth;flatCv.height=innerHeight;}
+function minZoom(){return Math.max(1.5,Math.log2(Math.min(innerWidth,innerHeight)/TILE)+0.15);}
+function wX(lon){return (lon+180)/360*TILE;}
+function wY(lat){const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*TILE;}
+function invX(x){return x/TILE*360-180;}
+function invY(y){return Math.atan(Math.sinh(Math.PI*(1-2*y/TILE)))*180/Math.PI;}
+function Px(lon){return wX(lon)*Math.pow(2,FV.z)-FV.cx;}
+function Py(lat){return wY(lat)*Math.pow(2,FV.z)-FV.cy;}
+function setView(lon,lat,z){FV.z=clamp(z,minZoom(),MAXZ);const s=Math.pow(2,FV.z);FV.cx=wX(lon)*s-innerWidth/2;FV.cy=wY(lat)*s-innerHeight/2;}
+const tileCache=new Map(),tileFail=new Map(),tileRetry=new Set(),tilePending=new Set();
+function isFailed(k){const t=tileFail.get(k);if(!t)return false;if(performance.now()-t>45000){tileFail.delete(k);return false;}return true;}
+function tileUrlEsri(z,x,y){return 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/'+z+'/'+y+'/'+x;}
+function tileUrlEsriS(z,x,y){return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/'+z+'/'+y+'/'+x;}
+function tileUrlOsm(z,x,y){return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';}
+function tileImg(z,x,y){
+ const k=z+'/'+x+'/'+y;
+ if(tileCache.has(k))return tileCache.get(k);
+ if(isFailed(k))return null;
+ if(tilePending.has(k)||tilePending.size>40)return null;
+ if(tileCache.size>900){const first=tileCache.keys().next().value;tileCache.delete(first);}
+ tilePending.add(k);
+ const img=new Image();
+ img.onload=()=>{tilePending.delete(k);tileCache.set(k,{img:img,osm:!!img.__osm});};
+ img.onerror=()=>{
+  tilePending.delete(k);
+  if(!tileRetry.has(k)){tileRetry.add(k);img.__osm=true;tilePending.add(k);img.src=tileUrlOsm(z,x,y);}
+  else tileFail.set(k,performance.now());
+ };
+ if(z>16){img.__osm=true;img.src=tileUrlOsm(z,x,y);}
+ else img.src=tileUrlEsri(z,x,y);
+ return null;
+}
+/* 占位图检测：Esri Street 中国区高 zoom 返回「Map data not yet available」占位瓦片（米色底+灰字、无彩色）。
+   正常街道瓦片含彩色元素（道路/水系/公园）。彩色像素比例极低即判定占位图，跳过绘制。 */
+function isPlaceholder(img){
+ try{
+  const c=document.createElement('canvas');c.width=64;c.height=64;
+  const g=c.getContext('2d');g.drawImage(img,0,0,64,64);
+  const d=g.getImageData(0,0,64,64).data;let col=0,n=0;
+  for(let i=0;i<d.length;i+=4){
+   const r=d[i],gg=d[i+1],b=d[i+2];
+   if(Math.abs(r-gg)>22||Math.abs(gg-b)>22||Math.abs(r-b)>22)col++;
+   n++;
+  }
+  return col/n<0.004;
+ }catch(e){return false;}
+}
+/* 街景细节层：z>9.5 起叠加。主源 OSM（全球街道 z≤19），失败回退 Esri Street Map（z≤19）。均暗化保持深色风格 */
+function tileImgS(z,x,y){
+ const k='s'+z+'/'+x+'/'+y;
+ if(tileCache.has(k))return tileCache.get(k);
+ if(isFailed(k))return null;
+ if(tilePending.has(k)||tilePending.size>40)return null;
+ if(tileCache.size>900){const first=tileCache.keys().next().value;tileCache.delete(first);}
+ tilePending.add(k);
+ const img=new Image();
+ img.onload=()=>{
+  tilePending.delete(k);
+  if(img.__esri&&isPlaceholder(img))tileFail.set(k,performance.now());
+  else tileCache.set(k,{img:img,osm:false});
+ };
+ img.onerror=()=>{
+  tilePending.delete(k);
+  if(!tileRetry.has(k)){tileRetry.add(k);img.__esri=true;img.crossOrigin='anonymous';tilePending.add(k);img.src=tileUrlEsriS(z,x,y);}
+  else tileFail.set(k,performance.now());
+ };
+ img.src=tileUrlOsm(z,x,y);
+ return null;
+}
+function drawTiles(ctx,W,H,z){
+ const Z=Math.round(z),sc=Math.pow(2,z-Z),size=TILE*sc;
+ if(size<8)return;
+ const w0=FV.cx/Math.pow(2,z-Z)/TILE,h0=FV.cy/Math.pow(2,z-Z)/TILE;
+ const tx0=Math.floor(w0),ty0=Math.floor(h0);
+ const nx=Math.ceil(W/size)+1,ny=Math.ceil(H/size)+1;
+ const maxT=Math.pow(2,Z);
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+  const tx=tx0+i,ty=ty0+j;
+  /* 底色层：Esri Dark Gray Base（z≤16） */
+  if(Z<=16&&tx>=0&&ty>=0&&tx<maxT&&ty<maxT){
+   const t=tileImg(Z,tx,ty);
+   if(t&&t.img.complete&&t.img.naturalWidth){
+    if(t.osm)ctx.filter='invert(1) hue-rotate(180deg) brightness(.62) saturate(.7)';
+    ctx.drawImage(t.img,tx*size-FV.cx,ty*size-FV.cy,size+0.5,size+0.5);
+    ctx.filter='none';
+   }
+  }
+  /* 细节层：z>9.5 起叠街景（Street Map z≤19 / OSM 回退），暗化保持深色风格 */
+  if(z>9.5){
+   const Zs=Math.min(Z,19),ms=Math.pow(2,Zs);
+   const sx=tx>>(Z-Zs),sy=ty>>(Z-Zs);
+   if(sx>=0&&sy>=0&&sx<ms&&sy<ms){
+    const t=tileImgS(Zs,sx,sy);
+    if(t&&t.img.complete&&t.img.naturalWidth){
+     ctx.filter='invert(1) hue-rotate(180deg) brightness(.62) saturate(.7)';
+     ctx.drawImage(t.img,tx*size-FV.cx,ty*size-FV.cy,size+0.5,size+0.5);
+     ctx.filter='none';
+    }
+   }
+  }
+ }
+}
+function ringOnScreen(ring,pad){
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const p of ring){const x=Px(p[0]),y=Py(p[1]);if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}
+ if(x1< -pad||y1< -pad||x0>innerWidth+pad||y0>innerHeight+pad)return null;
+ return {x0,y0,x1,y1};
+}
+function drawRegionOnFlat(ctx,a){
+ const alpha=FV.z>4.2?0.5:0.88;
+ ctx.fillStyle=a.color;ctx.globalAlpha=alpha;
+ ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=FV.z>6?2.5:1.4;
+ let cl=null;
+ if(revealOn&&revealT<1){
+  const sd=ASEEDS[a.id]||WCAPS[a.id]||centroid(a.region[0]);
+  const sx=Px(sd[0]),sy=Py(sd[1]);
+  let rm=0;
+  for(const ring of a.region)for(const p of ring){const x=Px(p[0]),y=Py(p[1]);const d=(x-sx)*(x-sx)+(y-sy)*(y-sy);if(d>rm)rm=d;}
+  if(rm>0)cl=[sx,sy,Math.sqrt(rm)];
+ }
+ const paint=()=>{
+  for(const ring of a.region){
+   if(!ringOnScreen(ring,40))continue;
+   ctx.beginPath();
+   for(let i=0;i<ring.length;i++){const x=Px(ring[i][0]),y=Py(ring[i][1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+   ctx.closePath();ctx.fill();ctx.stroke();
+  }
+ };
+ if(cl){
+  ctx.save();ctx.beginPath();ctx.arc(cl[0],cl[1],Math.max(2,cl[2]*easeOut(revealT)),0,7);ctx.clip();paint();ctx.restore();
+ }else paint();
+ ctx.globalAlpha=1;
+ if(FV.z<9&&!revealOn&&!WCAPS[a.id]){ /* R3: 有星名標注者免畫 centroid，杜絕雙重重影 */
+  const ring=a.region[0];
+  const bb=ringOnScreen(ring,0);
+  if(bb&&(bb.x1-bb.x0)>46&&(bb.y1-bb.y0)>26){
+   const c=centroid(ring),x=Px(c[0]),y=Py(c[1]);
+   ctx.fillStyle="rgba(238,243,250,.95)";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.strokeStyle="#04060b";ctx.lineWidth=3;ctx.strokeText(a.name,x,y);ctx.fillText(a.name,x,y);
+  }
+ }
+}
+function starPath(ctx,x,y,r1,r2){
+ ctx.beginPath();
+ for(let i=0;i<5;i++){
+  const a1=-Math.PI/2+i*2*Math.PI/5,a2=a1+Math.PI/5;
+  ctx.lineTo(x+r1*Math.cos(a1),y+r1*Math.sin(a1));
+  ctx.lineTo(x+r2*Math.cos(a2),y+r2*Math.sin(a2));
+ }
+ ctx.closePath();
+}
+function drawCapitals(ctx){
+ const showAll=FV.z>5.8;
+ const placed=[];
+ for(const c of DATA.CAPS){
+  const x=Px(c[1]),y=Py(c[2]);
+  if(x<-60||y<-60||x>innerWidth+60||y>innerHeight+60)continue;
+  if(!showAll){ /* R3: 低縮放碰撞避讓，按列表重要度優先 */
+   let clash=false;
+   for(const s of placed){const dx=s[0]-x,dy=s[1]-y;if(dx*dx+dy*dy<84*84){clash=true;break;}}
+   if(clash)continue;
+  }
+  placed.push([x,y]);
+  ctx.fillStyle="#e8c268";starPath(ctx,x,y,6,3);ctx.fill();
+  ctx.fillStyle="#f5e2b0";ctx.font="12px sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  ctx.fillText(c[0],x+9,y+4);
+ }
+}
+const ASEEDS={xia:[113.6,34.6],shang:[114.6,34.5],zhou:[108.9,34.3],qi:[118.4,36.7],chu:[112.2,30.7],qin:[108.7,34.3],jin:[111.5,35.5],yan:[116.4,39.9],wuyue:[120.2,30.2],zheng:[113.7,34.5],han:[112.5,34.8],zhao:[114.5,36.6],wei:[114.3,34.8],qin2:[108.7,34.3],hand:[108.9,34.3],wei3:[113.8,34.0],shu:[104.0,30.7],wu3:[118.8,32.0],xijin:[112.4,34.6],dongjin:[118.8,32.0],shiliuguo:[108.9,34.3],beichao:[113.3,40.1],nanchao:[118.8,32.0],sui:[108.9,34.3],tang:[108.9,34.3],wudai:[114.3,34.8],shiguo:[113.2,23.1],beisong:[114.3,34.8],nansong:[120.2,30.2],liao:[118.9,42.3],jin2:[126.7,45.4],xixia:[106.1,38.4],yuan:[116.4,39.9],ming:[118.8,32.0],qing:[123.4,41.8],minguo:[114.3,30.6],prc:[116.4,39.9]};
+let revealT=1,revealOn=false;
+function easeOut(t){return 1-(1-t)*(1-t);}
+const WCAPS={egypt_mid:[31.2,30.0],egypt_new:[31.2,30.0],egypt_late:[31.2,30.0],ptolemaic:[29.9,31.2],carthage:[10.3,36.85],fatimid:[31.25,30.05],ayyubid:[31.25,30.05],mamluk:[31.25,30.05],meso:[44.4,33.3],indus:[68.8,27.5],greece:[23.7,37.9],macedon:[22.9,40.6],alexemp:[26.5,38.9],hellenistic:[23.7,37.9],persia:[53.7,32.4],rome_king:[12.48,41.89],rome_rep:[12.48,41.89],rome_rep2:[12.48,41.89],rome_emp:[12.48,41.89],wrome:[12.48,41.89],byz:[28.98,41.01],arab:[44.4,33.3],mongolemp:[102.2,47.2],ottoman_rise:[28.98,41.0],ottoman_peak:[28.98,41.0],ottoman_fall:[28.98,41.0],turkiye:[32.85,39.9],mughal:[77.2,28.6],britishindia:[77.2,28.6],india_rep:[77.2,28.6],prussia:[13.4,52.5],germany_emp:[13.4,52.5],germany_wei:[13.4,52.5],germany_3r:[13.4,52.5],germany_occ:[13.4,52.5],germany_frg:[13.4,52.5],maya:[-89.6,19.7],inca:[-72.0,-13.5],aztec:[-99.13,19.43],portugal_avis:[-9.1,38.7],portugal_union:[-9.1,38.7],portugal_brag:[-9.1,38.7],portugal_rep:[-9.1,38.7],spain_cat:[-3.7,40.4],spain_habs:[-3.7,40.4],spain_bourbon:[-3.7,40.4],spain_rep:[-3.7,40.4],sassanid:[53.7,32.4],safavid:[53.7,32.4],iran:[53.7,32.4],russia_tsardom:[37.6,55.75],russia_emp1:[37.6,55.75],russia_exp:[37.6,55.75],russia_ussr:[37.6,55.75],russia_ru:[37.6,55.75],japan_yamato:[139.7,35.7],japan_heian:[139.7,35.7],japan_kama:[139.7,35.7],japan_muro:[139.7,35.7],japan_seng:[139.7,35.7],japan_edo:[139.7,35.7],japan_meiji:[139.7,35.7],france_capet:[2.35,48.85],france_valois:[2.35,48.85],france_bourbon:[2.35,48.85],france_rev:[2.35,48.85],france_emp:[2.35,48.85],france_rest:[2.35,48.85],france_rep:[2.35,48.85],uk:[-0.12,51.5],usa_13:[-77.0,39.0],usa_lou:[-77.0,39.0],usa_fl:[-77.0,39.0],usa_tx:[-77.0,39.0],usa_w:[-77.0,39.0],usa_full:[-77.0,39.0],australia:[133.8,-25.3],mali:[-3.0,16.77],ghana:[-7.9,15.2],songhai:[-0.05,16.27],ethiopia:[38.7,9.0],brazil:[-47.9,-15.8],argentina:[-58.4,-34.6],sweden:[18.07,59.33],dutch_rep:[4.9,52.37],netherlands_kingdom:[4.9,52.37],plc:[21.0,52.23],hre:[10.0,49.5],venice:[12.3,45.44],kalmar:[12.57,55.68],papacy:[12.5,41.9],maya2:[-88.57,20.68],mayapan:[-89.57,20.63],denmark_norway:[12.57,55.68]};
+function drawWorldLabels(ctx){
+ const showName=FV.z>3.4;
+ const H=flatCv.height;
+ ctx.font="11px sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ for(const a of activeActors(curYear)){
+  if(a.cn||!WCAPS[a.id])continue;
+  const p=WCAPS[a.id];
+  const x=Px(p[0]),y=Py(p[1]);
+  if(x<-60||y<-60||x>innerWidth+60||y>innerHeight+60)continue;
+  if(y<76||y>H-96)continue; /* R2 safe-zone: 顶栏/底部控制防遮挡 */
+  ctx.fillStyle=a.color;starPath(ctx,x,y,6,3);ctx.fill();
+  if(showName){ /* R3: 深色描边粗字（與 centroid 標籤同風格，符合指令「保留深色描边嗰套」） */
+   ctx.font="bold 13px sans-serif";
+   ctx.fillStyle="rgba(238,243,250,.95)";
+   ctx.strokeStyle="#04060b";ctx.lineWidth=3;
+   ctx.strokeText(a.name,x+9,y+4);ctx.fillText(a.name,x+9,y+4);
+  }
+ }
+}
+function drawCities(ctx){
+ const showName=FV.z>6.5;
+ ctx.font="11px sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ let drawn=0;
+ for(const c of DATA.CITIES){
+  const x=Px(c[0]),y=Py(c[1]);
+  if(x<-40||y<-40||x>innerWidth+40||y>innerHeight+40)continue;
+  ctx.fillStyle="rgba(190,210,235,.85)";
+  ctx.beginPath();ctx.arc(x,y,c[3]>1000000?3:2,0,7);ctx.fill();
+  if(showName&&c[3]>2000000&&drawn<60){ctx.fillStyle="rgba(215,228,245,.78)";ctx.fillText(c[2],x+5,y+3);drawn++;}
+ }
+}
+let pulse=null;
+function firePulse(lon,lat){pulse={lon,lat,t:performance.now()};}
+function drawPulse(ctx){
+ if(!pulse)return;
+ const e=(performance.now()-pulse.t)/1600;
+ if(e>1){pulse=null;return;}
+ const x=Px(pulse.lon),y=Py(pulse.lat),r=14+e*70,al=(1-e)*0.9;
+ ctx.strokeStyle='rgba(232,194,104,'+al+')';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+ ctx.fillStyle='rgba(232,194,104,'+(al*0.35)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+}
+function drawFlat(){
+ const ctx=fctx,W=flatCv.width,H=flatCv.height;
+ ctx.fillStyle='#04060b';ctx.fillRect(0,0,W,H);
+ const z=FV.z;
+ if(z>4.2){
+  drawTiles(ctx,W,H,z);
+ }else{
+  ctx.strokeStyle='rgba(90,130,180,.09)';ctx.lineWidth=1;
+  for(let lon=-180;lon<=180;lon+=15){ctx.beginPath();ctx.moveTo(Px(lon),-4000);ctx.lineTo(Px(lon),H+4000);ctx.stroke();}
+  for(let lat=-90;lat<=90;lat+=15){ctx.beginPath();ctx.moveTo(-4000,Py(lat));ctx.lineTo(W+4000,Py(lat));ctx.stroke();}
+  if(LAND&&LAND.length){
+   ctx.beginPath();
+   for(const ring of LAND){for(let i=0;i<ring.length;i++){const x=Px(ring[i][0]),y=Py(ring[i][1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
+   ctx.fillStyle="#131e2c";ctx.fill("evenodd");
+   ctx.strokeStyle="#24364c";ctx.lineWidth=1;ctx.stroke();
+  }
+ }
+ for(const a of activeActors(curYear))drawRegionOnFlat(ctx,a);
+ drawRoutesOn(ctx,Px,Py,true,performance.now()/60,FV.z<6.5,12);
+ if(z>2.8){drawCapitals(ctx);drawWorldLabels(ctx);}
+ if(z>3.0)drawCities(ctx);
+ drawPulse(ctx);
+ if(z>4.2){
+  ctx.font='10px sans-serif';ctx.fillStyle='rgba(120,140,165,.55)';ctx.textAlign='left';
+  ctx.fillText('街道底图: Esri · © OpenStreetMap contributors',8,H-8);
+  ctx.textAlign='right';ctx.fillText('疆域以现代省级边界拼合示意',W-8,H-8);
+ }
+}
+let _ft=0;
+function flatLoop(ts){requestAnimationFrame(flatLoop);const dt=_ft?Math.min(.05,(ts-_ft)/1000):0;_ft=ts;if(revealOn){revealT+=dt*2.6;if(revealT>=1){revealT=1;revealOn=false;}}if(flatActive)drawFlat();}
+flatLoop();
+let fDown=null;
+const pinches=new Map();
+let pinch=null;
+flatCv.addEventListener('pointerdown',e=>{
+ try{flatCv.setPointerCapture(e.pointerId);}catch(_){}
+ pinches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinches.size===1){fDown={x:e.clientX,y:e.clientY,cx:FV.cx,cy:FV.cy};pinch=null;}
+ else if(pinches.size===2){
+  const [a,b]=[...pinches.values()];
+  pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:FV.z,cx:FV.cx,cy:FV.cy,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+  fDown=null;
+ }
+});
+flatCv.addEventListener('pointermove',e=>{
+ if(!pinches.has(e.pointerId))return;
+ pinches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&pinches.size===2){
+  const [a,b]=[...pinches.values()];
+  const d=Math.hypot(a.x-b.x,a.y-b.y);
+  const z2=clamp(pinch.z+Math.log2(d/Math.max(20,pinch.d)),minZoom(),MAXZ);
+  const s2=Math.pow(2,z2);
+  FV.z=z2;
+  FV.cx=pinch.cx+(pinch.mx-(a.x+b.x)/2);
+  FV.cy=pinch.cy+(pinch.my-(a.y+b.y)/2);
+  FV.cx=wX(invX((pinch.mx+FV.cx)/Math.pow(2,z2)))*s2-pinch.mx;
+  FV.cy=wY(invY((pinch.my+FV.cy)/Math.pow(2,z2)))*s2-pinch.my;
+  return;
+ }
+ if(!fDown)return;
+ FV.cx=fDown.cx-(e.clientX-fDown.x);
+ FV.cy=fDown.cy-(e.clientY-fDown.y);
+});
+function endPtr(e){
+ pinches.delete(e.pointerId);
+ if(pinches.size<2)pinch=null;
+ if(pinches.size===1){const [a]=[...pinches.values()];fDown={x:a.x,y:a.y,cx:FV.cx,cy:FV.cy};}
+ else if(pinches.size===0)fDown=null;
+}
+flatCv.addEventListener('pointerup',endPtr);
+flatCv.addEventListener('pointercancel',endPtr);
+flatCv.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const rect=flatCv.getBoundingClientRect();
+ const px=e.clientX-rect.left,py=e.clientY-rect.top;
+ const s=Math.pow(2,FV.z);
+ const lon=invX((px+FV.cx)/s),lat=invY((py+FV.cy)/s);
+ const z2=clamp(FV.z-e.deltaY*0.0035,minZoom(),MAXZ);
+ const s2=Math.pow(2,z2);
+ FV.cx=wX(lon)*s2-px;FV.cy=wY(lat)*s2-py;FV.z=z2;
+},{passive:false});
+$('#bHome').onclick=()=>setView(105,35,5.3);
+
+/* ================= 时间轴 ================= */
+function buildTimeline(){
+ const tl=$('#tl');tl.innerHTML='';
+ let prevR=-10;
+ for(const e of ERAS){
+  const d=document.createElement('div');d.className='segabs';
+  d.style.left=fx(e.from)+'%';d.style.width=(fx(e.to)-fx(e.from))+'%';d.style.background=e.color;d.title=e.name;
+  tl.appendChild(d);
+  const lbl=document.createElement('div');lbl.className='lbl';lbl.textContent=e.name;lbl.style.left=fx(e.from)+'%';
+  tl.appendChild(lbl);
+  const w=lbl.offsetWidth,W=tl.clientWidth;
+  let c=Math.max(fx(e.from)*W/100,prevR+6+w/2);
+  c=Math.min(c,W+w/2-4);
+  lbl.style.left=(c/W*100)+'%';
+  prevR=c+w/2;
+ }
+ for(const ev of EVENTS){
+  const d=document.createElement('div');d.className='dot';d.style.left=fx(ev.y)+'%';
+  d.title=fmtYear(ev.y)+' · '+ev.t;tl.appendChild(d);
+ }
+ const ph=document.createElement('div');ph.className='ph';ph.innerHTML='<b id="phY"></b>';tl.appendChild(ph);
+ let down=false;
+ const seek=e=>{const r=tl.getBoundingClientRect();setYear(Math.round(Y_A+(Y_B-Y_A)*((e.clientX-r.left)/r.width)),false,true);};
+ tl.addEventListener('pointerdown',e=>{down=true;tl.setPointerCapture(e.pointerId);stopPlay();seek(e);});
+ tl.addEventListener('pointermove',e=>{if(down)seek(e);});
+ window.addEventListener('pointerup',()=>{if(down){down=false;revealOn=true;revealT=0;}});
+}
+function stopPlay(){playing=false;updatePlayBtn();}
+
+/* ================= 年份与状态 ================= */
+let curYear=Y_A,lastOpened=null,lastSig='';
+function setYear(y,fromPlay,instant){
+ y=Math.max(Y_A,Math.min(Y_B,y));
+ const prev=curYear;curYear=y;
+ $('#yearNum').textContent=y<0?-y:y;
+ $('#yearSub').textContent=y<0?'公元前':'公元';
+ const era=curEra(y);
+ $('#eraName').textContent=era?era.name:'史前';
+ $('#tl .ph').style.left=fx(curYear)+'%';
+ $('#phY').textContent=fmtYear(curYear);
+ const sig=activeActors(curYear).map(a=>a.id).join('|');
+ if(sig!==lastSig){lastSig=sig;redrawTexture();updateLegend();if(!instant){revealOn=true;revealT=0;}}
+ let ev=EVENTS.find(e=>e.y===curYear)||null;
+ if(!ev&&fromPlay){const hit=EVENTS.filter(e=>e.y>=prev&&e.y<curYear);if(hit.length)ev=hit[hit.length-1];}
+ if(ev){
+  if(fromPlay){
+   if(ev.y!==lastOpened)openPanel(ev,false);
+  }else{
+   if(ev.y!==lastOpened){lastOpened=ev.y;openPanel(ev,true);}
+   else if(!$('#panel').classList.contains('show'))openPanel(ev,true);
+  }
+ }
+}
+function updateLegend(){
+ const rows=$('#legendRows');rows.innerHTML='';
+ const flat=flatActive;
+ for(const a of activeActors(curYear)){
+  if(flat&&!a.cn)continue;
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML='<span class="chip" style="background:'+a.color+'"></span>'+a.name;
+  rows.appendChild(r);
+ }
+}
+
+/* ================= 播放 ================= */
+let playing=false,speed=16,lastT=0;
+function updatePlayBtn(){$('#bPlay').textContent=playing?'⏸ 暂停':'▶ 播放';}
+function tick(t){
+ if(!playing)return;
+ const dt=(t-lastT)/1000;lastT=t;
+ setYear(curYear+dt*4*speed,true);
+ if(curYear>=Y_B){playing=false;updatePlayBtn();}
+ requestAnimationFrame(tick);
+}
+$('#bPlay').onclick=()=>{playing=!playing;updatePlayBtn();if(playing){lastT=performance.now();if(window.speechSynthesis)speechSynthesis.cancel();$('#panel').classList.remove('show');requestAnimationFrame(tick);}};
+document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{speed=+b.dataset.v;document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on',x===b));});
+
+/* ================= 事件卡 ================= */
+let curEv=null;
+function openPanel(ev,doShow){
+ curEv=ev;
+ if(doShow!==false)$('#panel').classList.add('show');
+ $('#pYear').textContent=fmtYear(ev.y);
+ $('#pTag').textContent=ev.tag;
+ $('#pTitle').textContent=ev.t;
+ $('#bubble').textContent=ev.d;
+ const img=$('#mascot');
+ if(MASCOT_OK){img.src=MASCOT;img.style.display='';}else{img.style.display='none';}
+ const cv=$('#animCv');
+ if(ev.anim){cv.style.display='block';runAnim(cv,ev.anim);}else{cv.style.display='none';}
+ if(ev.p)firePulse(ev.p[0],ev.p[1]);
+}
+$('#bClose').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();$('#panel').classList.remove('show');};
+let _voices=[];
+function _pickVoice(lang){
+ if(!_voices.length)return null;
+ const order=['zh-CN','zh-HK','zh-TW'];
+ const byLang=_voices.filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(lang.replace('_','-').toLowerCase()));
+ const pref=byLang.find(v=>/microsoft|xiaoxiao|natural|google|edge/i.test(v.name));
+ return pref||byLang[0]||_voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('zh'))||null;
+}
+if(window.speechSynthesis){
+ const load=()=>{_voices=speechSynthesis.getVoices();};
+ load();speechSynthesis.onvoiceschanged=load;
+}
+$('#bRead').onclick=()=>{
+ if(!curEv||!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(curEv.t+'。'+curEv.d);
+ const v=_pickVoice('zh-CN');
+ u.lang=v&&v.lang?v.lang:'zh-CN';
+ if(v)u.voice=v;
+ u.rate=0.95;u.pitch=1;speechSynthesis.speak(u);
+};
+
+/* ================= 动画 ================= */
+function runAnim(cv,kind){
+ cv.width=340;cv.height=150;
+ const ctx=cv.getContext('2d'),T=4200,t0=performance.now();
+ function frame(t){
+  const k=Math.min(1,(t-t0)/T);
+  ctx.clearRect(0,0,340,150);
+  if(kind==='city')drawCity(ctx,k);
+  else if(kind==='unify')drawUnify(ctx,k);
+  else if(kind==='reveal')drawReveal(ctx,k);
+  else drawLight(ctx,k);
+  if(k<1)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+function drawReveal(ctx,k){
+ const W=340,H=150,cx=W/2,cy=H/2;
+ const nm=(curEv&&curEv.r)?curEv.r:'文化点亮';
+ const parts=nm.split(' ');
+ // 0-0.12 光点（叮一下）
+ if(k<0.12){
+  const q=k/0.12;
+  ctx.globalAlpha=q;ctx.fillStyle='#f5d76e';
+  ctx.beginPath();ctx.arc(cx,cy,4+q*26,0,7);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(cx,cy,3+q*8,0,7);ctx.fill();
+  return;
+ }
+ // 0.78-1 光晕扩散
+ if(k>=0.78){
+  const q=(k-0.78)/0.22;
+  ctx.globalAlpha=1-q;ctx.strokeStyle='#f5d76e';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,26+q*60,0,7);ctx.stroke();
+  ctx.globalAlpha=1;return;
+ }
+ // 0.12-0.38 弹性弹出 / 0.38-0.6 转一圈 / 0.6-0.78 收起
+ let s=1,rot=0,al=1;
+ if(k<0.38){const q=(k-0.12)/0.26;s=1.15*Math.min(1,q*3)-0.15*Math.max(0,(q-0.6)/0.4);}
+ else if(k<0.6){rot=(k-0.38)/0.22*Math.PI*2;}
+ else{const q=(k-0.6)/0.18;s=1-q;rot=Math.PI*2;al=1-q*0.5;}
+ const w=120*Math.abs(Math.cos(rot/2))+30,h=66;
+ ctx.save();ctx.translate(cx,cy);
+ ctx.globalAlpha=al;
+ ctx.shadowColor='rgba(245,215,110,.85)';ctx.shadowBlur=24;
+ ctx.fillStyle='rgba(16,22,34,.94)';
+ ctx.beginPath();ctx.roundRect(-w/2*s,-h/2*s,w*s,h*s,10);ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.strokeStyle='#f5d76e';ctx.lineWidth=1.5;
+ ctx.strokeRect(-w/2*s,-h/2*s,w*s,h*s);
+ ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
+ ctx.fillText(parts[0],0,10*s);
+ ctx.font='12px sans-serif';ctx.fillStyle='#e8d9a8';
+ ctx.fillText(parts.slice(1).join(' '),0,26*s);
+ ctx.restore();
+}
+function drawCity(ctx,k){
+ const W=340,H=150;
+ ctx.strokeStyle='#2b3d55';ctx.beginPath();ctx.moveTo(16,H-20);ctx.lineTo(W-16,H-20);ctx.stroke();
+ ctx.fillStyle='rgba(124,142,166,.85)';ctx.font='11px sans-serif';ctx.textAlign='left';
+ ctx.fillText('工程进行中 · '+Math.round(k*100)+'%',16,H-6);
+ const bRows=5,bCols=10,bw=12,bh=5,x0=24,yBase=H-20,totalB=bRows*bCols;
+ const nb=Math.min(totalB,Math.floor(k/0.5*totalB));
+ for(let i=0;i<nb;i++){
+  const r=(i/bCols)|0,c=i%bCols;
+  ctx.fillStyle=((r+c)%2)? '#a9744f':'#b47f58';
+  ctx.fillRect(x0+c*bw,yBase-(r+1)*bh,bw-1,bh-1);
+ }
+ if(k>0.5){
+  const q=Math.min(1,(k-0.5)/0.2),px0=36,py0=yBase-bRows*bh-34;
+  ctx.globalAlpha=q;ctx.fillStyle='#c9a24a';
+  ctx.fillRect(px0,py0,44,26);
+  ctx.beginPath();ctx.moveTo(px0-6,py0);ctx.lineTo(px0+22,py0-14);ctx.lineTo(px0+50,py0);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#7a5b2c';ctx.fillRect(px0+16,py0+12,8,14);
+  ctx.globalAlpha=1;
+ }
+ const nh=3+Math.floor(Math.max(0,k-0.55)/0.45*15);
+ for(let i=0;i<nh;i++){
+  const hx=120+((i*67)%(W-160)),hy=H-20-10-((i*31)%34);
+  ctx.fillStyle=i%2? '#8a5d3d':'#9c6f4a';
+  ctx.fillRect(hx,hy,16,12);
+  ctx.fillStyle='#5e3f28';
+  ctx.beginPath();ctx.moveTo(hx-2,hy);ctx.lineTo(hx+8,hy-7);ctx.lineTo(hx+18,hy);ctx.closePath();ctx.fill();
+ }
+ ctx.textAlign='right';ctx.fillText('聚落扩散 ×'+nh,W-16,H-6);
+}
+function drawUnify(ctx,k){
+ const W=340,H=150,names=['韩','赵','魏','楚','燕','齐'];
+ const colors={韩:'#7a8fa6',赵:'#9a5c8f',魏:'#6b7f9e',楚:'#8a6bb8',燕:'#3f9c9c',齐:'#4f9d69'};
+ ctx.textAlign='center';
+ names.forEach((nm,i)=>{
+  const t=Math.min(1,Math.max(0,k*6-i)),cx=50+i*38;
+  ctx.globalAlpha=t;ctx.fillStyle=colors[nm];
+  ctx.beginPath();ctx.arc(cx,H/2,13,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText(nm,cx,H/2+4);
+ });
+ ctx.globalAlpha=1;
+ const qx=60+6*38+36;
+ ctx.fillStyle='#b3544e';ctx.beginPath();ctx.arc(qx,H/2,20,0,7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.fillText('秦',qx,H/2+6);
+ ctx.fillStyle='rgba(232,194,104,.9)';ctx.font='12px sans-serif';ctx.fillText('六国归秦 · 天下一统',W/2,H-8);
+}
+function drawLight(ctx,k){
+ const W=340,H=150,cx=W/2,cy=H/2-10;
+ ctx.fillStyle='rgba(232,194,104,'+(0.15+0.5*k)+')';
+ ctx.beginPath();ctx.arc(cx,cy,16+22*k,0,7);ctx.fill();
+ const r=9+5*k;
+ ctx.strokeStyle='rgba(255,217,138,'+(1-k)+')';ctx.lineWidth=2;
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4+k*Math.PI*2;
+  ctx.beginPath();
+  ctx.moveTo(cx+(r+4)*Math.cos(a),cy+(r+4)*Math.sin(a));
+  ctx.lineTo(cx+(r+13)*Math.cos(a),cy+(r+13)*Math.sin(a));
+  ctx.stroke();
+ }
+ ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+ ctx.strokeStyle='#e8b84f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+ ctx.fillStyle='#8a7a4f';ctx.fillRect(cx-3,cy+r,6,8);
+ ctx.fillStyle='rgba(232,194,104,'+k+')';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+ ctx.fillText('科技点亮 · 文明向前',W/2,H-8);
+}
+
+/* ================= 3D 地球 ================= */
+let renderer,scene,camera,sphere,globeOk=false,autoRot=true,dragging=false,vx=0,vy=0,rotX=0,rotY=0,zoomZ=6.4;
+function initGlobe(){
+ if(typeof THREE==='undefined'||window.__THREE_FAIL){
+  switchMode('flat');
+  const h=$('#hint');h.textContent='3D 引擎未能加载（需联网），已切换平面地图模式';h.classList.add('show');
+  return;
+ }
+ renderer=new THREE.WebGLRenderer({canvas:$('#globeCv'),antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ renderer.setSize(innerWidth,innerHeight);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x04060b);
+ camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);camera.position.set(0,0,zoomZ);
+ const starG=new THREE.BufferGeometry(),starP=[];
+ for(let i=0;i<900;i++){
+  const a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1),r=26+Math.random()*14;
+  starP.push(r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),r*Math.cos(b));
+ }
+ starG.setAttribute('position',new THREE.Float32BufferAttribute(starP,3));
+ scene.add(new THREE.Points(starG,new THREE.PointsMaterial({color:0x9db6d8,size:0.07,transparent:true,opacity:0.85})));
+ redrawTexture();
+ glTex=new THREE.CanvasTexture(texCv);
+ glTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ sphere=new THREE.Mesh(new THREE.SphereGeometry(2.4,96,64),new THREE.MeshBasicMaterial({map:glTex}));
+ scene.add(sphere);
+ const atm=new THREE.Mesh(new THREE.SphereGeometry(2.55,64,48),new THREE.MeshBasicMaterial({color:0x3a6ea8,transparent:true,opacity:0.16,side:THREE.BackSide,depthWrite:false}));
+ scene.add(atm);
+ globeOk=true;
+ const cv=$('#globeCv');
+ const gtp=new Map();let gtpinch=null;
+ cv.addEventListener('pointerdown',e=>{dragging=true;autoRot=false;px0=e.clientX;py0=e.clientY;try{cv.setPointerCapture(e.pointerId);}catch(_){} gtp.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(gtp.size===2){const [a,b]=[...gtp.values()];gtpinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:zoomZ};dragging=false;}});
+ cv.addEventListener('pointermove',e=>{
+  if(!gtp.has(e.pointerId))return;
+  gtp.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gtpinch&&gtp.size===2){const [a,b]=[...gtp.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomZ=Math.max(3.4,Math.min(10,gtpinch.z*(d/Math.max(20,gtpinch.d))));return;}
+  if(!dragging)return;const dx=e.clientX-px0,dy=e.clientY-py0;px0=e.clientX;py0=e.clientY;vx=dx*0.0012;vy=dy*0.0012;
+ });
+ const gtpEnd=e=>{gtp.delete(e.pointerId);if(gtp.size<2)gtpinch=null;if(gtp.size===0)dragging=false;};
+ cv.addEventListener('pointerup',gtpEnd);
+ cv.addEventListener('pointercancel',gtpEnd);
+ cv.addEventListener('wheel',e=>{e.preventDefault();zoomZ=Math.max(3.4,Math.min(10,zoomZ+e.deltaY*0.004));},{passive:false});
+ let last=0,px0=0,py0=0;
+ function loop(t){
+  requestAnimationFrame(loop);
+  if(!globeOk)return;
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  if(autoRot&&!dragging)rotY+=0.02*dt;
+  rotY+=vx;rotX+=vy;vx*=0.9;vy*=0.9;
+  rotX=Math.max(-1.2,Math.min(1.2,rotX));
+  sphere.rotation.set(rotX,rotY,0);
+  camera.position.z+=(zoomZ-camera.position.z)*Math.min(1,dt*5);
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+ }
+ requestAnimationFrame(loop);
+}
+addEventListener('resize',()=>{
+ if(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+ resizeFlat();
+ if(FV.z<minZoom())FV.z=minZoom();
+});
+
+/* ================= 模式切换 ================= */
+function switchMode(m){
+ if(m==='flat'){
+  $('#globeWrap').classList.add('hidden3d');$('#mapWrap').classList.add('show');
+  $('#bFlat').classList.add('on');$('#bGlobe').classList.remove('on');
+  $('#bHome').style.display='inline-block';autoRot=false;flatActive=true;
+  if(!flatInit){flatInit=true;setView(105,35,5.3);}
+ }else{
+  $('#globeWrap').classList.remove('hidden3d');$('#mapWrap').classList.remove('show');
+  $('#bGlobe').classList.add('on');$('#bFlat').classList.remove('on');
+  $('#bHome').style.display='none';autoRot=true;flatActive=false;
+ }
+ updateLegend();
+}
+$('#bGlobe').onclick=()=>switchMode('globe');
+$('#bFlat').onclick=()=>switchMode('flat');
+
+/* ================= 入口 ================= */
+$('#bStart').onclick=()=>{
+ $('#cover').classList.add('hide');
+ const h=$('#hint');h.classList.add('show');setTimeout(()=>h.classList.remove('show'),9000);
+ lastOpened=EVENTS[0].y;openPanel(EVENTS[0]);
+ zoomZ=3.9;
+};
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight')setYear(curYear+10);
+ if(e.key==='ArrowLeft')setYear(curYear-10);
+ if(e.key===' '){e.preventDefault();$('#bPlay').click();}
+});
+
+/* ================= 初始化 ================= */
+resizeFlat();
+buildTimeline();
+setYear(Y_A);
+updateLegend();
+window.setYear=setYear;
+window.__init3D=initGlobe;
+if(typeof THREE!=='undefined')initGlobe();
+// Round 2 Chart Upgrade: Collision-Free Compact Swimlane + Current Year Playhead + Hover Tooltip
+(function initVisualUpgradesR2() {
+  if (typeof DATA === 'undefined' || !DATA.ACTORS) return;
+  const MIN_Y = -2100, MAX_Y = 2026;
+
+  // 1. 時間軸「全球政權密度」微光面積圖 (Sparkline)
+  const tl = document.getElementById('tl');
+  if (tl && !document.getElementById('tlSpark')) {
+    const spark = document.createElement('canvas');
+    spark.id = 'tlSpark';
+    tl.prepend(spark);
+
+    function drawSparkline() {
+      const rect = tl.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      spark.width = rect.width * dpr;
+      spark.height = rect.height * dpr;
+      const ctx = spark.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const bins = 120;
+      const counts = new Array(bins).fill(0);
+      for (let i = 0; i < bins; i++) {
+        const y = MIN_Y + (i / (bins - 1)) * (MAX_Y - MIN_Y);
+        counts[i] = DATA.ACTORS.filter(a => a.from <= y && a.to >= y).length;
+      }
+      const maxC = Math.max(...counts, 1);
+      const grad = ctx.createLinearGradient(0, 0, 0, rect.height);
+      grad.addColorStop(0, 'rgba(232, 194, 104, 0.42)');
+      grad.addColorStop(1, 'rgba(232, 194, 104, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(0, rect.height);
+      counts.forEach((c, i) => {
+        const x = (i / (bins - 1)) * rect.width;
+        const h = (c / maxC) * (rect.height - 14);
+        ctx.lineTo(x, rect.height - h - 4);
+      });
+      ctx.lineTo(rect.width, rect.height);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+    drawSparkline();
+    window.addEventListener('resize', drawSparkline);
+  }
+
+  // 2. 懸浮 Tooltip 節點
+  let tip = document.getElementById('ganttTip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'ganttTip';
+    document.body.appendChild(tip);
+  }
+
+  function classifyRegion(actor) {
+    if (actor.cn) return '中国通史';
+    const id = actor.id || '';
+    if (/egypt|ptolemaic|carthage|fatimid|ayyubid|mamluk|mali|ghana|songhai|ethiopia/.test(id)) return '非洲文明';
+    if (/maya|inca|aztec|usa|brazil|argentina/.test(id)) return '美洲文明';
+    if (/greece|macedon|rome|wrome|byz|prussia|germany|portugal|spain|france|uk|sweden|dutch|netherlands|plc|hre|venice|kalmar|papacy|denmark|florence|milan|naples|italy/.test(id)) return '欧洲文明';
+    return '亚太与中东';
+  }
+
+  function fmtYr(y) {
+    return y < 0 ? `前${-y}` : `${y}`;
+  }
+
+  // 按寬度截斷文字，防止溢出相鄰 bar
+  function fitLabel(name, barW) {
+    if (barW < 22) return '';
+    const charW = 9.2;
+    const maxChars = Math.floor((barW - 6) / charW);
+    if (maxChars <= 0) return '';
+    if (name.length <= maxChars) return name;
+    if (maxChars === 1) return name.slice(0, 1);
+    return name.slice(0, maxChars - 1) + '…';
+  }
+
+  function getCurrentYear() {
+    if (typeof window.curYear === 'number') return window.curYear;
+    const el = document.getElementById('yearNum');
+    if (!el) return -2100;
+    const raw = el.textContent || '';
+    const num = parseInt(raw.replace(/[^0-9-]/g, ''), 10);
+    if (isNaN(num)) return -2100;
+    const sub = document.getElementById('yearSub')?.textContent || '';
+    return sub.includes('公元前') ? -Math.abs(num) : num;
+  }
+
+  const lanes = ['中国通史', '欧洲文明', '亚太与中东', '非洲文明', '美洲文明'];
+  const modal = document.getElementById('chartModal');
+  const svg = document.getElementById('swimlaneSvg');
+
+  function renderSwimlane() {
+    if (!svg) return;
+    const W = 1220, padL = 96, padR = 20, padT = 18, rowH = 13, barH = 11, laneGap = 5, lanePad = 4; /* R2 微調: 41 軌 × 13px 確保 900px 單屏 */
+    const xOf = y => padL + ((y - MIN_Y) / (MAX_Y - MIN_Y)) * (W - padL - padR);
+    let yCursor = padT;
+    let bodyMarkup = '';
+
+    lanes.forEach(laneName => {
+      const items = DATA.ACTORS
+        .filter(a => classifyRegion(a) === laneName)
+        .sort((a, b) => a.from - b.from || (b.to - b.from) - (a.to - a.from));
+
+      // 按像素間距排軌（確保相鄰 bar 之間至少有 4px 縫隙，絕不碰撞）
+      const tracks = []; // each track stores last x2 pixel
+      const placedItems = [];
+      items.forEach(a => {
+        const x1 = xOf(a.from);
+        const x2 = Math.max(xOf(a.to), x1 + 6);
+        let tIdx = tracks.findIndex(lastX2 => lastX2 + 4 <= x1);
+        if (tIdx === -1) {
+          tIdx = tracks.length;
+          tracks.push(x2);
+        } else {
+          tracks[tIdx] = x2;
+        }
+        placedItems.push({ a, x1, x2, tIdx });
+      });
+
+      const laneH = Math.max(tracks.length, 1) * rowH + lanePad * 2;
+      bodyMarkup += `<rect x="0" y="${yCursor}" width="${W}" height="${laneH}" fill="rgba(255,255,255,0.025)" rx="6"/>`;
+      bodyMarkup += `<text x="10" y="${yCursor + laneH / 2 + 4}" fill="#e8c268" font-size="12" font-weight="700" font-family="Noto Serif SC, serif">${laneName}</text>`;
+
+      placedItems.forEach(({ a, x1, x2, tIdx }) => {
+        const y = yCursor + lanePad + tIdx * rowH;
+        const w = x2 - x1;
+        const label = fitLabel(a.name, w);
+        const yrs = `${fmtYr(a.from)} — ${fmtYr(a.to)} 年`;
+        const dur = Math.max(1, a.to - a.from);
+        bodyMarkup += `
+          <g class="gantt-bar" data-year="${a.from}" data-name="${a.name}" data-yrs="${yrs}" data-dur="${dur}" style="cursor:pointer">
+            <rect x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${barH}" rx="3" fill="${a.color}" fill-opacity="0.86" stroke="rgba(255,255,255,0.2)" stroke-width="0.6"/>
+            ${label ? `<text x="${(x1 + 3.5).toFixed(1)}" y="${y + 9.5}" fill="#fff" font-size="9.2" style="pointer-events:none">${label}</text>` : ''}
+          </g>`;
+      });
+
+      yCursor += laneH + laneGap;
+    });
+
+    const totalH = yCursor + 8;
+
+    // 世紀參考線
+    let gridMarkup = '';
+    for (let yr = -2000; yr <= 2000; yr += 500) {
+      const x = xOf(yr);
+      const label = yr < 0 ? `${-yr} BCE` : (yr === 0 ? '1 CE' : `${yr}`);
+      gridMarkup += `<line x1="${x}" y1="${padT - 6}" x2="${x}" y2="${totalH - 6}" stroke="rgba(232,194,104,0.13)" stroke-dasharray="3 4"/>`;
+      gridMarkup += `<text x="${x}" y="15" fill="#9aa8be" font-size="10.5" text-anchor="middle" font-family="Cinzel, serif">${label}</text>`;
+    }
+
+    // 當前年份金色垂直指示線
+    const curY = getCurrentYear();
+    const curX = xOf(curY);
+    const playheadMarkup = `
+      <line x1="${curX}" y1="${padT - 6}" x2="${curX}" y2="${totalH - 6}" stroke="#ffd98a" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <circle cx="${curX}" cy="${padT - 6}" r="3.5" fill="#ffd98a"/>
+    `;
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+    svg.setAttribute('height', totalH);
+    svg.innerHTML = gridMarkup + bodyMarkup + playheadMarkup;
+
+    svg.querySelectorAll('.gantt-bar').forEach(el => {
+      el.addEventListener('mouseenter', e => {
+        tip.innerHTML = `<b>${el.dataset.name}</b>${el.dataset.yrs}（历时 ${el.dataset.dur} 年）· 点击跳转`;
+        tip.classList.add('show');
+      });
+      el.addEventListener('mousemove', e => {
+        tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 220) + 'px';
+        tip.style.top = Math.max(e.clientY - 46, 12) + 'px';
+      });
+      el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      el.addEventListener('click', () => {
+        tip.classList.remove('show');
+        const yr = Number(el.dataset.year);
+        if (typeof window.setYear === 'function') window.setYear(yr);
+        modal.classList.remove('open');
+      });
+    });
+  }
+
+  document.getElementById('bCompare')?.addEventListener('click', () => {
+    renderSwimlane();
+    modal?.classList.add('open');
+  });
+  document.getElementById('bCloseChart')?.addEventListener('click', () => {
+    tip.classList.remove('show');
+    modal?.classList.remove('open');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+/* Round 1 Visual Upgrade: Obsidian & Astrolabe Brass Theme */
+:root {
+  --bg: #05070c;
+  --panel: rgba(11, 15, 24, 0.86);
+  --panel-elev: rgba(18, 24, 38, 0.92);
+  --line: rgba(212, 175, 106, 0.22);
+  --line-bright: rgba(232, 194, 104, 0.52);
+  --txt: #eef2f8;
+  --txt2: #9aa8be;
+  --gold: #e8c268;
+  --gold-soft: rgba(232, 194, 104, 0.14);
+  --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --display: "Cinzel", "Noto Serif SC", Georgia, serif;
+}
+
+.seg, #bHome, #eraChip, #legend, #panel, #bCompare {
+  background: linear-gradient(180deg, rgba(22, 29, 44, 0.84), rgba(10, 14, 23, 0.92));
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 214, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.brand { font-family: var(--serif); font-size: 16px; letter-spacing: 0.16em; }
+.brand b { font-family: var(--display); font-size: 11px; letter-spacing: 0.24em; opacity: 0.85; margin-left: 6px; }
+
+#yearBig {
+  font-family: var(--display);
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.08;
+  background: linear-gradient(180deg, #fffdf7 20%, #e8c268 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+}
+#yearBig small { font-family: var(--serif); color: var(--txt2); letter-spacing: 0.16em; margin-top: 4px; }
+
+.seg button, #bHome, #bCompare, #panel button, #tlCtl button {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
+}
+.seg button.on {
+  background: linear-gradient(135deg, rgba(232, 194, 104, 0.28), rgba(180, 134, 62, 0.16));
+  color: #fff8e7;
+  box-shadow: inset 0 0 0 1px rgba(232, 194, 104, 0.35);
+}
+#bCompare { color: var(--gold); border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: 0.25s; }
+#bCompare:hover { border-color: var(--line-bright); transform: translateY(-1px); }
+
+#panel { width: 360px; border-radius: 20px; padding: 16px; border-top: 2px solid var(--line-bright); }
+#panel .title { font-family: var(--serif); font-size: 18px; color: #fff9eb; }
+#mascot { max-height: 140px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(232, 194, 104, 0.12), #070a12 75%); }
+#bubble { background: rgba(8, 12, 20, 0.72); border-left: 3px solid var(--gold); border-radius: 8px 12px 12px 8px; font-size: 13.5px; line-height: 1.75; }
+
+#cover::before {
+  content: ""; position: absolute; width: min(68vw, 560px); height: min(68vw, 560px); border-radius: 50%;
+  border: 1px dashed rgba(232, 194, 104, 0.18);
+  box-shadow: 0 0 80px rgba(232, 194, 104, 0.06), inset 0 0 60px rgba(90, 130, 190, 0.08);
+  animation: orbitSpin 80s linear infinite; pointer-events: none;
+}
+@keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+#cover h1 {
+  font-family: var(--serif); font-size: 58px;
+  background: linear-gradient(180deg, #fffdf5 15%, #e8c268 75%, #a8823c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+#tlSpark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.65; }
+
+#chartModal {
+  position: fixed; inset: 72px 24px 98px 24px; z-index: 80;
+  background: rgba(8, 12, 20, 0.94); border: 1px solid var(--line-bright); border-radius: 20px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+  backdrop-filter: blur(20px); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+  opacity: 0; pointer-events: none; transform: translateY(16px) scale(0.98);
+  transition: 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+#chartModal.open { opacity: 1; pointer-events: auto; transform: none; }
+#chartHead { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+#chartHead h2 { font-family: var(--serif); font-size: 17px; color: var(--gold); letter-spacing: 0.08em; }
+#chartBody { flex: 1; overflow: auto; position: relative; }
+#swimlaneSvg { width: 100%; min-width: 860px; display: block; }

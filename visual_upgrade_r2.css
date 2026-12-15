@@ -1,0 +1,56 @@
+/* Round 2 Visual Upgrade: Clean Cover, Topbar Safe Fade, Compact Swimlane & Tooltip */
+
+/* 1. 封面純淨模式：封面未關閉時隱藏周邊 HUD，只保留 3D 地球 + 星盤光環 + 標題 */
+body:has(#cover:not(.hide)) #topbar,
+body:has(#cover:not(.hide)) #yearBig,
+body:has(#cover:not(.hide)) #legend,
+body:has(#cover:not(.hide)) #tlWrap,
+body:has(#cover:not(.hide)) #notice,
+body:has(#cover:not(.hide)) #hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#topbar, #yearBig, #legend, #tlWrap, #notice {
+  transition: opacity 0.6s ease;
+}
+
+/* 2. 頂欄防遮擋漸變背板，避免地圖國名（如 MONGOLIA）與頂欄按鈕視覺衝突 */
+#topbar {
+  background: linear-gradient(180deg, rgba(5, 7, 12, 0.92) 0%, rgba(5, 7, 12, 0.68) 68%, rgba(5, 7, 12, 0) 100%);
+  padding-bottom: 10px;
+}
+
+/* 3. 甘特圖視窗進一步緊湊化，確保 900px 視窗免滾動一次睇晒五大洲 */
+#chartModal {
+  inset: 68px 20px 92px 20px;
+  padding: 14px 18px;
+  gap: 8px;
+}
+#chartHead {
+  padding-bottom: 8px;
+}
+#chartHead .chart-meta {
+  font-size: 12px;
+  color: var(--txt2);
+  margin-left: 12px;
+  font-weight: 400;
+}
+
+/* 4. 甘特圖懸浮 Tooltip 卡片 */
+#ganttTip {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  background: rgba(10, 14, 24, 0.96);
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--txt);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+#ganttTip.show { opacity: 1; }
+#ganttTip b { color: var(--gold); font-family: var(--serif); font-size: 13px; display: block; margin-bottom: 2px; }

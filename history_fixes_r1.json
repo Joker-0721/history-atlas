@@ -1,0 +1,320 @@
+{
+  "round": 1,
+  "date": "2026-12-13",
+  "chronology_fixes": [
+    {
+      "id": "wei3",
+      "name": "曹魏",
+      "old": [
+        220,
+        280
+      ],
+      "new": [
+        220,
+        265
+      ],
+      "note": "265年司马炎代魏建西晋"
+    },
+    {
+      "id": "japan_yamato",
+      "name": "大和朝廷",
+      "old": [
+        660,
+        793
+      ],
+      "new": [
+        300,
+        794
+      ],
+      "note": "修正误将前660年写成公元660年，794年迁都平安京"
+    },
+    {
+      "id": "spain_rep",
+      "name": "西班牙共和国/王国",
+      "old": [
+        1931,
+        2026
+      ],
+      "action": "split",
+      "new_entries": [
+        {
+          "id": "spain_2rep",
+          "name": "西班牙第二共和国",
+          "from": 1931,
+          "to": 1939
+        },
+        {
+          "id": "spain_franco",
+          "name": "西班牙国(佛朗哥)",
+          "from": 1939,
+          "to": 1975
+        },
+        {
+          "id": "spain_king",
+          "name": "西班牙王国",
+          "from": 1975,
+          "to": 2026
+        }
+      ]
+    },
+    {
+      "id": "papacy",
+      "name": "教皇国",
+      "old": [
+        754,
+        1860
+      ],
+      "new": [
+        756,
+        1870
+      ],
+      "note": "756年丕平献土，1870年罗马并入意大利"
+    },
+    {
+      "id": "ptolemaic",
+      "name": "托勒密埃及",
+      "old": [
+        -305,
+        -31
+      ],
+      "new": [
+        -305,
+        -30
+      ],
+      "note": "前30年并入罗马行省"
+    },
+    {
+      "id": "carthage",
+      "name": "迦太基",
+      "old": [
+        -814,
+        -147
+      ],
+      "new": [
+        -814,
+        -146
+      ],
+      "note": "前146年第三次布匿战争灭亡"
+    },
+    {
+      "id": "safavid",
+      "name": "萨法维波斯",
+      "old": [
+        1501,
+        1721
+      ],
+      "new": [
+        1501,
+        1736
+      ],
+      "note": "王朝延续至1736年"
+    }
+  ],
+  "new_actors": [
+    {
+      "id": "egypt_mid",
+      "name": "古埃及·中王国",
+      "color": "#d4af37",
+      "from": -2055,
+      "to": -1650,
+      "cn": false,
+      "geo_ref": "Egypt"
+    },
+    {
+      "id": "egypt_new",
+      "name": "古埃及·新王国",
+      "color": "#e5b842",
+      "from": -1550,
+      "to": -1069,
+      "cn": false,
+      "geo_ref": "Egypt + Sudan(north) + Levant"
+    },
+    {
+      "id": "egypt_late",
+      "name": "古埃及·后期王朝",
+      "color": "#b89638",
+      "from": -664,
+      "to": -343,
+      "cn": false,
+      "geo_ref": "Egypt"
+    },
+    {
+      "id": "parthia",
+      "name": "安息帝国(帕提亚)",
+      "color": "#8b5a8e",
+      "from": -247,
+      "to": 224,
+      "cn": false,
+      "geo_ref": "Iran + Turkmenistan + Iraq"
+    },
+    {
+      "id": "kushan",
+      "name": "贵霜帝国",
+      "color": "#c47e47",
+      "from": 30,
+      "to": 375,
+      "cn": false,
+      "geo_ref": "Afghanistan + Pakistan + Uzbekistan + Tajikistan"
+    },
+    {
+      "id": "gokturk",
+      "name": "突厥汗国",
+      "color": "#5d8aa8",
+      "from": 552,
+      "to": 744,
+      "cn": false,
+      "geo_ref": "Mongolia + Kazakhstan + Kyrgyzstan"
+    },
+    {
+      "id": "samanid",
+      "name": "萨曼王朝",
+      "color": "#7b68a6",
+      "from": 819,
+      "to": 999,
+      "cn": false,
+      "geo_ref": "Uzbekistan + Tajikistan + Iran(east)"
+    },
+    {
+      "id": "khwarazm",
+      "name": "花剌子模",
+      "color": "#4f8a8b",
+      "from": 1077,
+      "to": 1231,
+      "cn": false,
+      "geo_ref": "Uzbekistan + Turkmenistan + Iran"
+    },
+    {
+      "id": "timurid",
+      "name": "帖木儿帝国",
+      "color": "#3d7a6e",
+      "from": 1370,
+      "to": 1507,
+      "cn": false,
+      "geo_ref": "Uzbekistan + Iran + Afghanistan + Turkmenistan"
+    },
+    {
+      "id": "maurya",
+      "name": "孔雀帝国",
+      "color": "#d4883a",
+      "from": -322,
+      "to": -185,
+      "cn": false,
+      "geo_ref": "India + Pakistan + Bangladesh"
+    },
+    {
+      "id": "gupta",
+      "name": "笈多帝国",
+      "color": "#e09f4a",
+      "from": 320,
+      "to": 550,
+      "cn": false,
+      "geo_ref": "India(north/central) + Bangladesh"
+    },
+    {
+      "id": "chola",
+      "name": "朱罗王朝(注辇)",
+      "color": "#c95b4a",
+      "from": 848,
+      "to": 1279,
+      "cn": false,
+      "geo_ref": "India(south) + Sri Lanka"
+    },
+    {
+      "id": "delhi_sult",
+      "name": "德里苏丹国",
+      "color": "#6b8e6b",
+      "from": 1206,
+      "to": 1526,
+      "cn": false,
+      "geo_ref": "India(north/central) + Pakistan + Bangladesh"
+    },
+    {
+      "id": "srivijaya",
+      "name": "室利佛逝",
+      "color": "#3b9c8c",
+      "from": 650,
+      "to": 1377,
+      "cn": false,
+      "geo_ref": "Sumatra + Malay Peninsula"
+    },
+    {
+      "id": "khmer",
+      "name": "吴哥帝国(高棉)",
+      "color": "#b87344",
+      "from": 802,
+      "to": 1431,
+      "cn": false,
+      "geo_ref": "Cambodia + Thailand(east) + Laos(south)"
+    },
+    {
+      "id": "majapahit",
+      "name": "满者伯夷",
+      "color": "#c96f4a",
+      "from": 1293,
+      "to": 1527,
+      "cn": false,
+      "geo_ref": "Java + Bali + Sumatra(south)"
+    },
+    {
+      "id": "ayutthaya",
+      "name": "阿瑜陀耶王国(暹罗)",
+      "color": "#d9a04a",
+      "from": 1351,
+      "to": 1767,
+      "cn": false,
+      "geo_ref": "Thailand"
+    },
+    {
+      "id": "florence",
+      "name": "佛罗伦萨共和国",
+      "color": "#c25b56",
+      "from": 1115,
+      "to": 1569,
+      "cn": false,
+      "geo_ref": "Tuscany(Italy)"
+    },
+    {
+      "id": "milan",
+      "name": "米兰公国",
+      "color": "#6a7fa6",
+      "from": 1395,
+      "to": 1535,
+      "cn": false,
+      "geo_ref": "Lombardy(Italy)"
+    },
+    {
+      "id": "naples",
+      "name": "那不勒斯王国",
+      "color": "#5a8f7b",
+      "from": 1282,
+      "to": 1816,
+      "cn": false,
+      "geo_ref": "Southern Italy"
+    },
+    {
+      "id": "italy_king",
+      "name": "意大利王国",
+      "color": "#4f9d69",
+      "from": 1861,
+      "to": 1946,
+      "cn": false,
+      "geo_ref": "Italy"
+    },
+    {
+      "id": "italy_rep",
+      "name": "意大利共和国",
+      "color": "#4f9d69",
+      "from": 1946,
+      "to": 2026,
+      "cn": false,
+      "geo_ref": "Italy"
+    }
+  ],
+  "required_screenshots_for_gemini": [
+    "01_cover.png (封面：检查星盘光环、标题字体与无乱码)",
+    "02_globe_3d.png (3D地球：检查顶栏SVG图标与年份等宽字体)",
+    "03_flat_map_sparkline.png (平面地图：检查底部时间轴金色Sparkline密度图)",
+    "04_swimlane_chart.png (点击『同期文明图谱』后的全屏甘特对照图)",
+    "05_event_panel.png (事件卡展开状态：检查吉祥物缩高后史料气泡可读性)"
+  ]
+}
